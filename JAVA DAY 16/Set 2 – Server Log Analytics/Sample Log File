@@ -1,0 +1,15 @@
+2026-12-01T08:05:10 | auth-service | INFO | 24.0 | Login succeeded | auth,ok
+2026-12-01T08:12:44 | billing-api | ERROR | 310.5 | Payment gateway timeout | payment,retry
+2026-12-01T08:19:02 | auth-service | ERROR | 145.0 | Token signature invalid | jwt,security
+2026-12-01T08:25:19 | inventory-svc | WARN | 88.2 | Low stock threshold reached | stock
+CORRUPT_LINE_WITHOUT_PIPES
+2026-12-01T09:02:11 | billing-api | ERROR | 412.8 | Payment gateway timeout | payment,db
+2026-12-01T09:14:55 | search-svc | ERROR | 195.4 | Index shard unreachable | search,cluster
+2026-12-01T09:30:00 | search-svc | BAD_NUM | Search query timed out | search
+2026-12-01T09:45:21 | auth-service | ERROR | 160.0 | Token signature invalid | jwt,auth
+2026-12-01T10:03:09 | order-svc | INFO | 42.1 | Order placed | order
+2026-12-01T10:18:37 | order-svc | ERROR | 520.0 | Deadlock detected on order table | db,lock
+2026-12-01T10:29:48 | billing-api | ERROR | 275.6 | Currency rate service unavailable | fx,payment
+2026-12-01T10:41:12 | inventory-svc | ERROR | 389.3 | Warehouse sync failed | sync,inventory
+2026-12-01T11:05:00 | order-svc | ERROR | 520.0 | Deadlock detected on order table | db,retry
+2026-12-01T11:22:19 | auth-service | ERROR | 132.7 | LDAP bind failed | ldap,auth
