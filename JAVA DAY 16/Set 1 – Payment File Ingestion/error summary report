@@ -1,0 +1,6 @@
+Error / Outcome Category,Count,Root Cause & Handling Notes
+Valid & Settled Rows,182,"Passed mode, numeric/positive amount, and settlement checks; aggregated into totalAmountPerPaymentMode"
+InvalidAmountException,11,"Non-numeric strings (NOT_A_NUMBER, chaining NumberFormatException as cause) or non-positive amounts (-150.00)"
+ValidationException,5,Unsupported payment mode (CASH); caught before parent PaymentException
+ReconciliationException,2,Rows marked MISMATCH; logged to audit and excluded from settled totals without aborting ingestion
+Total Rows Processed,200,Ingestion completed cleanly with AuditWriter closing before BufferedReader
