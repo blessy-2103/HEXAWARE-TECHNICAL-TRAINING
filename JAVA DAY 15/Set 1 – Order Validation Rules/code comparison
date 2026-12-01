@@ -1,0 +1,13 @@
+// BEFORE: Null check required everywhere; easy to miss and throw NPE
+Order found = findOrderByIdNullable(orders, "ORD-101");
+if (found != null) {
+    System.out.println("Amount: " + found.getAmount());
+} else {
+    System.out.println("Order not found");
+}
+
+// AFTER: Explicit Optional pipeline with map, orElse, and orElseThrow
+String info = findOrderByIdOptional(orders, "ORD-101")
+        .map(o -> "Amount: " + o.getAmount())
+        .orElse("Order not found");
+System.out.println(info);
