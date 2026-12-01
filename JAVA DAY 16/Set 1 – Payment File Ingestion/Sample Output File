@@ -1,0 +1,27 @@
+=== PAYMENT SETTLEMENT INGESTION REPORT ===
+Total data rows read : 200
+Valid records        : 182
+Failed records       : 18
+
+--- Closing Order (try-with-resources) ---
+AuditWriter.close() executed
+BufferedReader.close() executed
+
+--- Failures per Error Type ---
+  InvalidAmountException     : 11
+  ValidationException        : 5
+  ReconciliationException    : 2
+
+--- Total Settled Amount per Payment Mode ---
+  CARD       : 63918.75
+  NEFT       : 64162.50
+  IMPS       : 61681.25
+  UPI        : 65962.50
+
+--- Error Details ---
+  Row 26 [InvalidAmountException]: Non-numeric amount 'NOT_A_NUMBER' on line 26 [cause=NumberFormatException: For input string: "NOT_A_NUMBER"]
+  Row 31 [InvalidAmountException]: Amount must be positive, got -150.0 on line 31 [cause=none]
+  Row 41 [ValidationException]: Unsupported payment mode: CASH
+  Row 51 [ReconciliationException]: Settlement mismatch for PAY-0050
+  Row 51 [InvalidAmountException]: Non-numeric amount 'NOT_A_NUMBER' on line 51 [cause=NumberFormatException: For input string: "NOT_A_NUMBER"]
+  ...
