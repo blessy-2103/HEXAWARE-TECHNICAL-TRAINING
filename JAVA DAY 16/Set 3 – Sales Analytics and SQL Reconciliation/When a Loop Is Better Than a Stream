@@ -1,0 +1,5 @@
+Complex Exception Handling & Early Returns: Checked exceptions cannot be thrown directly from standard functional interfaces without wrapping, and multi-branch try/catch logic with early exits or retry state is clearer in a standard for loop.
+
+Stateful or Cross-Element Indexing: Calculations that depend on prior/next elements, running balances with custom resets, or index-based mutations are simpler and easier to read in an indexed or for-each loop.
+
+Step-by-Step Debugging & Low Overhead: Loops allow direct breakpoints on individual statements and avoid lambda/stream object allocation overhead in tight inner loops or very small collections.
