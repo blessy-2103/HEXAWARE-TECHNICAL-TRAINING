@@ -1,0 +1,6 @@
+Area,Before (Procedural / Anti-pattern),"After (Java 8 Lambdas, Method Refs & Optional)"
+Discount Rules,"Hardcoded if blocks and magic numbers (* 0.90, - 5000) repeated across methods.","@FunctionalInterface DiscountRule with andThenDiscount default method and factory helpers (percentageDiscount, flatDiscount)."
+Rule Sequencing,"Order of operations is implicit in sequential assignments, making reverse order harder to express.","Function.andThen applies f then g; Function.compose applies g then f, making execution order explicit."
+Collection Processing,Mutable result list with nested if checks and manual loop index/element mutations.,"Stream pipeline (.filter(...), .map(...), .collect(...)) with clear Predicate and Function steps."
+Method References,Verbose anonymous inner classes or lambdas wrapping existing methods (x -> FeeCalculator.roundFee(x)).,"All four forms demonstrated: static (FeeCalculator::roundFee), bound instance (auditLogger::log), unbound instance (StudentFeeRecord::getBaseFee), and constructor (StudentFeeRecord::new)."
+Optional Usage,"opt.isPresent() followed by opt.get(), or passing Optional<T> as method parameters/fields.","findStudentById(...) returns Optional<StudentFeeRecord>, consumed with .map(...).orElse(...); nullable/default parameters handled inside the method via Optional.ofNullable(...)."
