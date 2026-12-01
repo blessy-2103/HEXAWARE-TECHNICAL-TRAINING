@@ -1,0 +1,5 @@
+Missing / NULL Price Handling (O-7): In MySQL, SUM and AVG ignore NULL values in aggregated expressions, whereas a NULL unitPrice in Java would throw a NullPointerException if unguarded. Raising and catching DataQualityException during sanitization logs the bad record (O-7) and skips it cleanly so valid rows continue through the stream pipeline.
+
+Floating-Point vs. DECIMAL Precision: Java double uses IEEE-754 binary floating-point arithmetic, whereas MySQL DECIMAL uses exact base-10 arithmetic. For currency reconciliation in production, prefer BigDecimal in Java when matching exact DECIMAL columns.
+
+Tie-Breaking & Ordering: SQL ORDER BY without a tie-breaker can return tied rows in arbitrary order across executions. Explicitly chaining .thenComparing(Map.Entry::getKey) in topNCustomers and repeatCustomers keeps output deterministic.
