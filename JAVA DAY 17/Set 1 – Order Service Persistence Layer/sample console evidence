@@ -1,0 +1,30 @@
+=== 1. CRUD with PreparedStatement ===
+Created order ID: 3
+Found: Order[orderId=3, customerName=Karthik Subramanian, productId=1, quantity=2, status=CREATED, createdAt=2026-12-01T15:40:10.123Z]
+Updated status: true
+Deleted order: true
+Total orders after CRUD test: 2
+
+=== 2. Stored Procedure & Insufficient Stock Rollback ===
+Rollback test result -> orderId=null, status=INSUFFICIENT_STOCK
+Valid order result -> orderId=4, status=SUCCESS
+
+=== 3. SQL Injection Demo vs PreparedStatement Fix ===
+Vulnerable Statement with payload [' OR '1'='1] returned 3 rows:
+  Order[orderId=1, customerName=Ananya Nair, productId=1, quantity=1, status=CONFIRMED, createdAt=...]
+  Order[orderId=2, customerName=Rohan Kulkarni, productId=2, quantity=1, status=PENDING, createdAt=...]
+  Order[orderId=4, customerName=Meera Krishnan, productId=2, quantity=1, status=CONFIRMED, createdAt=...]
+PreparedStatement with payload [' OR '1'='1] returned 0 rows.
+
+=== 4. View vw_order_summary Mapped to Records ===
+OrderSummary[orderId=1, customerName=Ananya Nair, productName=Mechanical Keyboard, quantity=1, price=3499.00, totalAmount=3499.00, status=CONFIRMED]
+OrderSummary[orderId=2, customerName=Rohan Kulkarni, productName=USB-C Hub, quantity=1, price=1799.00, totalAmount=1799.00, status=PENDING]
+OrderSummary[orderId=4, customerName=Meera Krishnan, productName=USB-C Hub, quantity=1, price=1799.00, totalAmount=1799.00, status=CONFIRMED]
+
+=== 5. 20 Concurrent Orders via Virtual Thread Executor ===
+Task-1 [VirtualThread[#25]/runnable@ForkJoinPool-1-worker-1] -> PlaceOrderResult[orderId=5, statusMessage=SUCCESS]
+...
+Task-15 [VirtualThread[#39]/runnable@ForkJoinPool-1-worker-3] -> PlaceOrderResult[orderId=19, statusMessage=SUCCESS]
+Task-16 [VirtualThread[#40]/runnable@ForkJoinPool-1-worker-4] -> PlaceOrderResult[orderId=null, statusMessage=INSUFFICIENT_STOCK]
+...
+Task-20 [VirtualThread[#44]/runnable@ForkJoinPool-1-worker-2] -> PlaceOrderResult[orderId=null, statusMessage=INSUFFICIENT_STOCK]
