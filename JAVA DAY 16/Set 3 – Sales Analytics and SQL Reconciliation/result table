@@ -1,0 +1,9 @@
+Metric / Task,Java Stream Result (on 7 valid orders; O-7 excluded due to missing price),MySQL Equivalent Query Pattern,Match Status
+Revenue per Category,"Accessories: 2400.0, Apparel: 12600.0, Electronics: 26900.0","SELECT category, SUM(qty * unit_price) FROM orders WHERE unit_price IS NOT NULL GROUP BY category;",Matches (excluding NULL price rows)
+Top-N Customers (N=2),"C-101: 18000.0, C-103: 8500.0","SELECT customer_id, SUM(qty * unit_price) AS spend FROM orders GROUP BY customer_id ORDER BY spend DESC LIMIT 2;",Matches (with deterministic tie-breaker)
+High vs. Low Value Partition (>= 5000),"true (High): 3 orders (O-1, O-4, O-6); false (Low): 4 orders (O-2, O-3, O-5, O-8)","SELECT CASE WHEN qty * unit_price >= 5000 THEN 'HIGH' ELSE 'LOW' END AS tier, COUNT(*) FROM orders GROUP BY tier;",Matches
+Month-Wise Sales,"OCTOBER: 16500.0, NOVEMBER: 15300.0, DECEMBER: 10000.0","SELECT MONTHNAME(order_date) AS m, SUM(qty * unit_price) FROM orders GROUP BY MONTH(order_date), MONTHNAME(order_date);",Matches
+Repeat Customers (> 1 order),"C-101: 3, C-102: 2","SELECT customer_id, COUNT(*) AS cnt FROM orders GROUP BY customer_id HAVING COUNT(*) > 1;",Matches
+Average Basket Value,5985.71 (41900.0 / 7),SELECT AVG(qty * unit_price) FROM orders WHERE unit_price IS NOT NULL;,Matches
+Region -> City -> Order Count,"North: {Delhi=1}, South: {Chennai=2, Coimbatore=2}, West: {Mumbai=1}","SELECT region, city, COUNT(*) FROM orders GROUP BY region, city;",Matches
+Max Single Order per Category (toMap merge),"Accessories: 2400.0, Apparel: 4500.0, Electronics: 12000.0","SELECT category, MAX(qty * unit_price) FROM orders GROUP BY category;",Matches
