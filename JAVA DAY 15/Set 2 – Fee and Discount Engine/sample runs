@@ -1,0 +1,28 @@
+--- Task 1: Custom DiscountRule ---
+Base 60000 -> All rules chained: 46500.00
+
+--- Task 2: Function.andThen vs compose ---
+Tuition: 50000.00 | andThen (10% off then -5000): 40000.00
+Tuition: 50000.00 | compose (-5000 first then 10% off): 40500.00
+
+--- Task 3: Procedural vs Functional Refactor ---
+Procedural: [STU-01 (Ananya): INR 51500, STU-02 (Rohan): INR 40000, STU-04 (Kabir): INR 40000]
+Functional: [STU-01 (Ananya): INR 51500, STU-02 (Rohan): INR 40000, STU-04 (Kabir): INR 40000]
+
+--- Task 4: All Four Method Reference Kinds ---
+[AUDIT] Created STU-05 with rounded base fee: 42345
+
+--- Task 5: Optional Misuse vs Proper Usage ---
+[Anti-pattern isPresent+get] Found: Rohan
+[Proper map+orElse] STU-02 -> Rohan
+[Proper parameter handling] Fee with 1500 waiver: 40845.60
+[Proper parameter handling] Fee with null waiver: 42345.60
+Input:
+- Base fee = 10000.00 with 10% early-bird + 2500 sibling + 5000 scholarship
+- Lookup ID = "STU-999" (not present in list)
+- Waiver parameter = 50000.00 (exceeds base fee of 42345.60)
+
+Output:
+- Chained fee floored at 0.00 (never negative)
+- findStudentById(..., "STU-999").orElse(...) -> "Student record not found"
+- calculateFeeWithOptionalWaiver(..., 50000.00) -> 0.00
