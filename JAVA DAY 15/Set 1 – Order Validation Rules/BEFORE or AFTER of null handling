@@ -1,0 +1,6 @@
+Aspect	Before (null return)	After (Optional<Order> return)
+Method Signature	static Order findOrderByIdNullable(List<Order> orders, String orderId)	static Optional<Order> findOrderByIdOptional(List<Order> orders, String orderId)
+Absence Signal	Returns null; callers can forget to check and trigger a NullPointerException.	Returns Optional.empty(); callers must explicitly handle presence or absence.
+Transforming Result	Requires an if (order != null) guard before reading fields or calling methods.	Uses .map(order -> ...) cleanly without nesting if blocks.
+Default Value	Requires ternary order != null ? order : fallback or manual reassignment.	Uses .orElse(fallback) directly on the Optional.
+Custom Exception	Requires manual if (order == null) throw new OrderNotFoundException(...).	Uses .orElseThrow(() -> new OrderNotFoundException(...)).
