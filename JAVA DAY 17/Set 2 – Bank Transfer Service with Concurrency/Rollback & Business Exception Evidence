@@ -1,0 +1,13 @@
+=== 1. Race Condition vs synchronized vs AtomicLong ===
+Unsafe balance -> actual=742819, expected=1010000
+Synchronized balance -> actual=1010000, expected=1010000
+AtomicLong balance -> actual=1010000, expected=1010000
+
+=== 3 & 4. JDBC Transactions, Rollback & CallableStatement Business Exception ===
+Cached account 1003 before rollback: Account[accountId=1003, holderName=Harish Babu, balance=500.00]
+[ROLLBACK] Transaction rolled back due to: Insufficient funds or missing source account 1003
+Caught business exception (transactional): Insufficient funds or missing source account 1003
+Caught business exception (procedure): Stored procedure rejected transfer: insufficient funds.
+Valid transfer 1001 -> 1002 for ₹1,500.00:
+Updated account 1001: Account[accountId=1001, holderName=Arjun Menon, balance=23500.00]
+Updated account 1002: Account[accountId=1002, holderName=Divya Sundaram, balance=13500.00]
