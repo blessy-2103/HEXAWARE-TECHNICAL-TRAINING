@@ -1,0 +1,25 @@
+TC ID,Rule,Type,Input / Condition,Expected Result
+TC-01,Minimum Age,Positive,"Age = 28, valid income/EMI/score",Eligible
+TC-02,Minimum Age,Negative,Age = 19 (below 21),Ineligible (AGE_BELOW_MINIMUM)
+TC-03,Minimum Age,Boundary,Age = 21 (exact lower limit),Eligible
+TC-04,Minimum Age,Edge,Age = 0 or -5,Throws IllegalArgumentException
+TC-05,Credit Score Bands,Positive,Score = 780 (Prime tier),"Eligible (PRIME, base rate - 0.50%)"
+TC-06,Credit Score Bands,Negative,Score = 580 (below 650),Ineligible (LOW_CREDIT_SCORE)
+TC-07,Credit Score Bands,Boundary,Score = 650 (cutoff) and 750 (prime cutoff),650: Eligible (STANDARD); 750: Eligible (PRIME)
+TC-08,Credit Score Bands,Edge,Score = 299 or 901 (outside 300–900),Throws IllegalArgumentException
+TC-09,Monthly Income,Positive,"Monthly income = ₹85,000",Eligible
+TC-10,Monthly Income,Negative,"Monthly income = ₹18,000 (below ₹25,000)",Ineligible (INSUFFICIENT_INCOME)
+TC-11,Monthly Income,Boundary,"Monthly income = ₹25,000",Eligible
+TC-12,Monthly Income,Edge,Monthly income = 0 or negative,Throws IllegalArgumentException
+TC-13,EMI-to-Income Ratio,Positive,Proposed EMI + existing debt <= 50% of income,Eligible
+TC-14,EMI-to-Income Ratio,Negative,Total obligations > 50% of income,Ineligible (HIGH_DEBT_BURDEN)
+TC-15,EMI-to-Income Ratio,Boundary,Total obligations == 50.0% of income,Eligible
+TC-16,EMI-to-Income Ratio,Edge,Existing debt negative,Throws IllegalArgumentException
+TC-17,Employment Tenure,Positive,Tenure = 36 months,Eligible
+TC-18,Employment Tenure,Negative,Tenure = 3 months (below 6 months),Ineligible (INSUFFICIENT_TENURE)
+TC-19,Employment Tenure,Boundary,Tenure = 6 months,Eligible
+TC-20,Employment Tenure,Edge,Tenure = -1 months,Throws IllegalArgumentException
+TC-21,Loan Amount Limit,Positive,"Requested loan = ₹10,00,000 (within max cap)",Eligible
+TC-22,Loan Amount Limit,Negative,"Requested loan = ₹75,00,000 (above ₹50,00,000 cap)",Ineligible (EXCEEDS_MAX_LOAN_LIMIT)
+TC-23,Loan Amount Limit,Boundary,"Requested loan = ₹50,00,000",Eligible
+TC-24,Loan Amount Limit,Edge,Requested loan = 0 or negative,Throws IllegalArgumentException
