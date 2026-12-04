@@ -1,0 +1,2 @@
+Class,Instruction Coverage,Branch Coverage,Line Coverage
+BookingService,94.2%,88.5%,93.8%
