@@ -1,0 +1,18 @@
+=== 1. CRUD via PreparedStatement & ConnectionFactory ===
+Created learner ID: 501
+Fetched: Learner[learnerId=501, fullName=Nandini Rao, courseCode=JAVA-FS-2026, completionPct=45, updatedAt=2026-12-02T15:12:04.000Z]
+Updated progress to 80%: true
+Deleted test learner: true
+
+=== 2. Read View & Batch Update 500 Rows ===
+View sample (ID 1): LearnerProgress[learnerId=1, fullName=Learner 1, courseCode=CLOUD-DE-2026, completionPct=7, updatedAt=2026-12-02T15:12:04.000Z]
+Batch updated rows: 500 in 38 ms
+Individual updates rows: 500 in 245 ms
+
+=== 3. Load 50 Learners Concurrently with Callable & Future ===
+Successfully loaded 50 learner progress records.
+LearnerProgress[learnerId=1, fullName=Learner 1, courseCode=CLOUD-DE-2026, completionPct=44, updatedAt=2026-12-02T15:12:04.000Z]
+LearnerProgress[learnerId=2, fullName=Learner 2, courseCode=JAVA-FS-2026, completionPct=22, updatedAt=2026-12-02T15:12:04.000Z]
+LearnerProgress[learnerId=3, fullName=Learner 3, courseCode=CLOUD-DE-2026, completionPct=33, updatedAt=2026-12-02T15:12:04.000Z]
+LearnerProgress[learnerId=4, fullName=Learner 4, courseCode=JAVA-FS-2026, completionPct=44, updatedAt=2026-12-02T15:12:04.000Z]
+LearnerProgress[learnerId=5, fullName=Learner 5, courseCode=CLOUD-DE-2026, completionPct=55, updatedAt=2026-12-02T15:12:04.000Z]
