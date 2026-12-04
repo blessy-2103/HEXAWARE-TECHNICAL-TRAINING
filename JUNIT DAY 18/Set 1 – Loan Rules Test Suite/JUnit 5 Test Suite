@@ -1,0 +1,259 @@
+package com.hexaware.day18.set1;
+
+import com.hexaware.day18.set1.LoanEligibilityService.Applicant;
+import com.hexaware.day18.set1.LoanEligibilityService.EligibilityDecision;
+import com.hexaware.day18.set1.LoanEligibilityService.Tier;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.math.BigDecimal;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class LoanEligibilityServiceTest {
+
+    private LoanEligibilityService service;
+    private Applicant baseApplicant;
+
+    @BeforeEach
+    void setUp() {
+        service = new LoanEligibilityService();
+        baseApplicant = new Applicant(
+                "Kavya Ramesh",
+                29,
+                770,
+                new BigDecimal("100000.00"),
+                new BigDecimal("5000.00"),
+                24,
+                new BigDecimal("1000000.00") // 2% EMI = 20,000; total = 25,000 (DTI = 0.25)
+        );
+    }
+
+    @AfterEach
+    void tearDown() {
+        baseApplicant = null;
+        service = null;
+    }
+
+    @Test
+    @Tag("smoke")
+    @DisplayName("Eligible prime applicant receives PRIME tier and lower rate")
+    void shouldApprovePrimeApplicant() {
+        EligibilityDecision decision = service.evaluate(baseApplicant);
+
+        assertAll("Prime approval checks",
+                () -> assertTrue(decision.eligible()),
+                () -> assertEquals(Tier.PRIME, decision.tier()),
+                () -> assertEquals("ELIGIBLE_PRIME", decision.reasonCode()),
+                () -> assertEquals(0, new BigDecimal("8.50").compareTo(decision.offeredRatePercent()))
+        );
+    }
+
+    @Test
+    @Tag("regression")
+    @DisplayName("Applicant under minimum age 21 is rejected")
+    void shouldRejectUnderageApplicant() {
+        Applicant young = withAge(19);
+        EligibilityDecision decision = service.evaluate(young);
+
+        assertAll("Underage rejection checks",
+                () -> assertFalse(decision.eligible()),
+                () -> assertEquals(Tier.REJECTED, decision.tier()),
+                () -> assertEquals("AGE_BELOW_MINIMUM", decision.reasonCode())
+        );
+    }
+
+    @Test
+    @Tag("regression")
+    @DisplayName("Exact boundary age 21 is accepted")
+    void shouldAcceptExactMinimumAge() {
+        EligibilityDecision decision = service.evaluate(withAge(21));
+        assertTrue(decision.eligible());
+    }
+
+    @ParameterizedTest
+    @Tag("regression")
+    @DisplayName("Credit score bands map to expected tier and eligibility")
+    @CsvSource({
+            "580, false, REJECTED, LOW_CREDIT_SCORE, 0.00",
+            "649, false, REJECTED, LOW_CREDIT_SCORE, 0.00",
+            "650, true,  STANDARD, ELIGIBLE_STANDARD, 9.75",
+            "749, true,  STANDARD, ELIGIBLE_STANDARD, 9.75",
+            "750, true,  PRIME,    ELIGIBLE_PRIME,    8.50",
+            "850, true,  PRIME,    ELIGIBLE_PRIME,    8.50"
+    })
+    void shouldEvaluateCreditScoreBands(
+            int score, boolean expectedEligible, Tier expectedTier, String expectedReason, BigDecimal expectedRate) {
+        Applicant candidate = new Applicant(
+                baseApplicant.name(),
+                baseApplicant.age(),
+                score,
+                baseApplicant.monthlyIncome(),
+                baseApplicant.existingMonthlyDebt(),
+                baseApplicant.employmentTenureMonths(),
+                baseApplicant.requestedLoanAmount()
+        );
+
+        EligibilityDecision decision = service.evaluate(candidate);
+
+        assertAll("Credit score band assertions for score=" + score,
+                () -> assertEquals(expectedEligible, decision.eligible()),
+                () -> assertEquals(expectedTier, decision.tier()),
+                () -> assertEquals(expectedReason, decision.reasonCode()),
+                () -> assertEquals(0, expectedRate.compareTo(decision.offeredRatePercent()))
+        );
+    }
+
+    @ParameterizedTest
+    @Tag("regression")
+    @DisplayName("Invalid credit scores outside 300-900 throw IllegalArgumentException")
+    @ValueSource(ints = {299, 100, 0, -50, 901, 999})
+    void shouldThrowForInvalidCreditScores(int invalidScore) {
+        Applicant invalid = new Applicant(
+                baseApplicant.name(),
+                baseApplicant.age(),
+                invalidScore,
+                baseApplicant.monthlyIncome(),
+                baseApplicant.existingMonthlyDebt(),
+                baseApplicant.employmentTenureMonths(),
+                baseApplicant.requestedLoanAmount()
+        );
+
+        assertThrows(IllegalArgumentException.class, () -> service.evaluate(invalid));
+    }
+
+    @Test
+    @Tag("regression")
+    @DisplayName("Monthly income below ₹25,000 is rejected; ₹25,000 passes")
+    void shouldCheckIncomeThreshold() {
+        Applicant lowIncome = new Applicant(
+                baseApplicant.name(), baseApplicant.age(), baseApplicant.creditScore(),
+                new BigDecimal("24999.99"), BigDecimal.ZERO, baseApplicant.employmentTenureMonths(),
+                new BigDecimal("500000.00")
+        );
+        Applicant exactIncome = new Applicant(
+                baseApplicant.name(), baseApplicant.age(), baseApplicant.creditScore(),
+                new BigDecimal("25000.00"), BigDecimal.ZERO, baseApplicant.employmentTenureMonths(),
+                new BigDecimal("500000.00")
+        );
+
+        assertAll("Income threshold checks",
+                () -> assertEquals("INSUFFICIENT_INCOME", service.evaluate(lowIncome).reasonCode()),
+                () -> assertTrue(service.evaluate(exactIncome).eligible())
+        );
+    }
+
+    @Test
+    @Tag("regression")
+    @DisplayName("Debt-to-income at exact 50% boundary passes; above 50% is rejected")
+    void shouldCheckDtiBoundary() {
+        // Income = 100,000; Loan = 1,500,000 -> EMI = 30,000; existing debt = 20,000 -> total = 50,000 (50%)
+        Applicant exactFiftyPct = new Applicant(
+                baseApplicant.name(), baseApplicant.age(), baseApplicant.creditScore(),
+                new BigDecimal("100000.00"), new BigDecimal("20000.00"),
+                baseApplicant.employmentTenureMonths(), new BigDecimal("1500000.00")
+        );
+        // Existing debt = 20,001 -> total = 50,001 (>50%)
+        Applicant aboveFiftyPct = new Applicant(
+                baseApplicant.name(), baseApplicant.age(), baseApplicant.creditScore(),
+                new BigDecimal("100000.00"), new BigDecimal("20001.00"),
+                baseApplicant.employmentTenureMonths(), new BigDecimal("1500000.00")
+        );
+
+        assertAll("DTI boundary assertions",
+                () -> assertTrue(service.evaluate(exactFiftyPct).eligible()),
+                () -> assertEquals("HIGH_DEBT_BURDEN", service.evaluate(aboveFiftyPct).reasonCode())
+        );
+    }
+
+    @Test
+    @Tag("regression")
+    @DisplayName("Tenure below 6 months is rejected; 6 months passes")
+    void shouldCheckTenureRule() {
+        Applicant shortTenure = new Applicant(
+                baseApplicant.name(), baseApplicant.age(), baseApplicant.creditScore(),
+                baseApplicant.monthlyIncome(), baseApplicant.existingMonthlyDebt(),
+                5, baseApplicant.requestedLoanAmount()
+        );
+        Applicant boundaryTenure = new Applicant(
+                baseApplicant.name(), baseApplicant.age(), baseApplicant.creditScore(),
+                baseApplicant.monthlyIncome(), baseApplicant.existingMonthlyDebt(),
+                6, baseApplicant.requestedLoanAmount()
+        );
+
+        assertAll("Tenure checks",
+                () -> assertEquals("INSUFFICIENT_TENURE", service.evaluate(shortTenure).reasonCode()),
+                () -> assertTrue(service.evaluate(boundaryTenure).eligible())
+        );
+    }
+
+    @Test
+    @Tag("regression")
+    @DisplayName("Loan amount at ₹50,00,000 passes; above ₹50,00,000 is rejected")
+    void shouldCheckLoanAmountCap() {
+        Applicant highIncome = new Applicant(
+                baseApplicant.name(), baseApplicant.age(), baseApplicant.creditScore(),
+                new BigDecimal("500000.00"), BigDecimal.ZERO,
+                baseApplicant.employmentTenureMonths(), new BigDecimal("5000000.00")
+        );
+        Applicant overCap = new Applicant(
+                baseApplicant.name(), baseApplicant.age(), baseApplicant.creditScore(),
+                new BigDecimal("500000.00"), BigDecimal.ZERO,
+                baseApplicant.employmentTenureMonths(), new BigDecimal("5000001.00")
+        );
+
+        assertAll("Loan cap checks",
+                () -> assertTrue(service.evaluate(highIncome).eligible()),
+                () -> assertEquals("EXCEEDS_MAX_LOAN_LIMIT", service.evaluate(overCap).reasonCode())
+        );
+    }
+
+    @Test
+    @Tag("regression")
+    @DisplayName("Invalid non-positive age, income, or loan amount throws IllegalArgumentException")
+    void shouldThrowOnInvalidNumericFields() {
+        Applicant badAge = withAge(0);
+        Applicant badIncome = new Applicant(
+                baseApplicant.name(), 25, 720, BigDecimal.ZERO, BigDecimal.ZERO, 12, new BigDecimal("100000.00")
+        );
+        Applicant badDebt = new Applicant(
+                baseApplicant.name(), 25, 720, new BigDecimal("50000.00"), new BigDecimal("-10.00"), 12, new BigDecimal("100000.00")
+        );
+        Applicant badLoan = new Applicant(
+                baseApplicant.name(), 25, 720, new BigDecimal("50000.00"), BigDecimal.ZERO, 12, BigDecimal.ZERO
+        );
+        Applicant badTenure = new Applicant(
+                baseApplicant.name(), 25, 720, new BigDecimal("50000.00"), BigDecimal.ZERO, -1, new BigDecimal("100000.00")
+        );
+
+        assertAll("Exception path checks",
+                () -> assertThrows(IllegalArgumentException.class, () -> service.evaluate(badAge)),
+                () -> assertThrows(IllegalArgumentException.class, () -> service.evaluate(badIncome)),
+                () -> assertThrows(IllegalArgumentException.class, () -> service.evaluate(badDebt)),
+                () -> assertThrows(IllegalArgumentException.class, () -> service.evaluate(badLoan)),
+                () -> assertThrows(IllegalArgumentException.class, () -> service.evaluate(badTenure)),
+                () -> assertThrows(NullPointerException.class, () -> service.evaluate(null))
+        );
+    }
+
+    @Test
+    @Disabled("Pending policy confirmation from credit risk team on co-applicant income aggregation")
+    @DisplayName("Co-applicant joint income rule (disabled pending policy sign-off)")
+    void shouldEvaluateJointIncomeRule() {
+        fail("Not yet implemented");
+    }
+
+    private Applicant withAge(int newAge) {
+        return new Applicant(
+                baseApplicant.name(),
+                newAge,
+                baseApplicant.creditScore(),
+                baseApplicant.monthlyIncome(),
+                baseApplicant.existingMonthlyDebt(),
+                baseApplicant.employmentTenureMonths(),
+                baseApplicant.requestedLoanAmount()
+        );
+    }
+}
