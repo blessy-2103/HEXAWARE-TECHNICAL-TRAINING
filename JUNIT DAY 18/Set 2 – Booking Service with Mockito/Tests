@@ -1,0 +1,174 @@
+package com.hexaware.day18.set2;
+
+import com.hexaware.day18.set2.BookingService.*;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class BookingServiceTest {
+
+    @Mock
+    private BookingDao bookingDao;
+
+    @Mock
+    private PaymentGateway paymentGateway;
+
+    @InjectMocks
+    private BookingService bookingService;
+
+    @Captor
+    private ArgumentCaptor<Booking> bookingCaptor;
+
+    @Captor
+    private ArgumentCaptor<BigDecimal> amountCaptor;
+
+    @Test
+    @DisplayName("Approved payment persists CONFIRMED booking with computed total fare")
+    void shouldCreateConfirmedBookingWhenPaymentSucceeds() {
+        LocalDate travelDate = LocalDate.of(2026, 12, 15);
+        when(paymentGateway.charge(eq("Meera Krishnan"), any(), eq(new BigDecimal("2400"))))
+                .thenReturn(new PaymentResult(true, "TXN-101", "APPROVED"));
+        when(bookingDao.save(any(Booking.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Booking saved = bookingService.createBooking(
+                "Meera Krishnan", "CBE-BLR-09", travelDate, 10, 2, new BigDecimal("1200")
+        );
+
+        assertAll("Confirmed booking checks",
+                () -> assertNotNull(saved.bookingId()),
+                () -> assertEquals("Meera Krishnan", saved.travelerName()),
+                () -> assertEquals("CBE-BLR-09", saved.routeCode()),
+                () -> assertEquals(Status.CONFIRMED, saved.status()),
+                () -> assertEquals(0, new BigDecimal("2400").compareTo(saved.totalFare()))
+        );
+
+        verify(paymentGateway, times(1)).charge(eq("Meera Krishnan"), any(), amountCaptor.capture());
+        assertEquals(0, new BigDecimal("2400").compareTo(amountCaptor.getValue()));
+
+        verify(bookingDao, times(1)).save(bookingCaptor.capture());
+        assertEquals(Status.CONFIRMED, bookingCaptor.getValue().status());
+    }
+
+    @Test
+    @DisplayName("Declined payment persists FAILED booking")
+    void shouldSaveFailedBookingWhenPaymentDeclined() {
+        LocalDate travelDate = LocalDate.of(2026, 12, 20);
+        when(paymentGateway.charge(eq("Karthik Nair"), any(), any()))
+                .thenReturn(new PaymentResult(false, null, "DECLINED"));
+        when(bookingDao.save(any(Booking.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Booking saved = bookingService.createBooking(
+                "Karthik Nair", "MAA-HYD-04", travelDate, 8, 1, new BigDecimal("3500")
+        );
+
+        assertEquals(Status.FAILED, saved.status());
+        verify(bookingDao, times(1)).save(any(Booking.class));
+    }
+
+    @Test
+    @DisplayName("Payment gateway failure propagates and never saves a booking")
+    void shouldPropagatePaymentExceptionAndNeverSave() {
+        LocalDate travelDate = LocalDate.of(2026, 12, 22);
+        when(paymentGateway.charge(any(), any(), any()))
+                .thenThrow(new RuntimeException("Gateway timeout"));
+
+        assertThrows(RuntimeException.class, () -> bookingService.createBooking(
+                "Ananya Rao", "COK-BLR-02", travelDate, 5, 1, new BigDecimal("2000")
+        ));
+
+        verify(bookingDao, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Database failure propagates after payment charge attempt")
+    void shouldPropagateDatabaseException() {
+        LocalDate travelDate = LocalDate.of(2026, 12, 25);
+        when(paymentGateway.charge(any(), any(), any()))
+                .thenReturn(new PaymentResult(true, "TXN-202", "APPROVED"));
+        when(bookingDao.save(any())).thenThrow(new RuntimeException("DB connection lost"));
+
+        assertThrows(RuntimeException.class, () -> bookingService.createBooking(
+                "Rohan Menon", "BLR-GOI-01", travelDate, 6, 2, new BigDecimal("1800")
+        ));
+
+        verify(paymentGateway, times(1)).charge(any(), any(), any());
+        verify(bookingDao, times(1)).save(any());
+    }
+
+    @Test
+    @DisplayName("findBooking handles present, missing, and blank IDs via Optional")
+    void shouldHandleOptionalBookingLookup() {
+        Booking sample = new Booking(
+                "BK-12345678", "Divya Iyer", "CBE-MAA-01",
+                LocalDate.of(2026, 12, 10), 1, new BigDecimal("950"), Status.CONFIRMED
+        );
+        when(bookingDao.findById("BK-12345678")).thenReturn(Optional.of(sample));
+        when(bookingDao.findById("BK-MISSING")).thenReturn(Optional.empty());
+
+        assertAll("Optional lookup assertions",
+                () -> assertTrue(bookingService.findBooking("BK-12345678").isPresent()),
+                () -> assertTrue(bookingService.findBooking("BK-MISSING").isEmpty()),
+                () -> assertTrue(bookingService.findBooking("  ").isEmpty())
+        );
+    }
+
+    @Test
+    @DisplayName("Stream queries filter CONFIRMED bookings and aggregate revenue")
+    void shouldFilterAndSumUsingStreams() {
+        LocalDate d = LocalDate.of(2026, 12, 12);
+        Booking b1 = new Booking("BK-1", "Surya Dev", "R1", d, 2, new BigDecimal("1000"), Status.CONFIRMED);
+        Booking b2 = new Booking("BK-2", "Surya Dev", "R2", d, 1, new BigDecimal("500"), Status.FAILED);
+        Booking b3 = new Booking("BK-3", "Neha Pillai", "R3", d, 3, new BigDecimal("3000"), Status.CONFIRMED);
+
+        when(bookingDao.findByTravelerName("Surya Dev")).thenReturn(List.of(b1, b2));
+        when(bookingDao.findAll()).thenReturn(List.of(b1, b2, b3));
+
+        List<Booking> confirmedForSurya = bookingService.getConfirmedBookingsForTraveler("Surya Dev");
+        BigDecimal totalRevenue = bookingService.calculateTotalConfirmedRevenue();
+
+        assertAll("Stream query checks",
+                () -> assertEquals(1, confirmedForSurya.size()),
+                () -> assertEquals("BK-1", confirmedForSurya.get(0).bookingId()),
+                () -> assertEquals(0, new BigDecimal("4000").compareTo(totalRevenue))
+        );
+    }
+
+    @ParameterizedTest
+    @DisplayName("Seat availability checks requested seats against available seats")
+    @CsvSource({
+            "10, 1, true",
+            "10, 10, true",
+            "10, 11, false",
+            "0, 1, false"
+    })
+    void shouldCheckSeatAvailability(int available, int requested, boolean expected) {
+        assertEquals(expected, bookingService.hasSeatsAvailable(available, requested));
+    }
+
+    @ParameterizedTest
+    @DisplayName("Zero or negative requested seats throw IllegalArgumentException")
+    @ValueSource(ints = {0, -1, -5})
+    void shouldRejectNonPositiveRequestedSeats(int invalidRequested) {
+        assertThrows(IllegalArgumentException.class,
+                () -> bookingService.hasSeatsAvailable(10, invalidRequested));
+    }
+}
