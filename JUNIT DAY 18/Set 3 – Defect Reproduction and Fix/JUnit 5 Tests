@@ -1,0 +1,109 @@
+package com.hexaware.day18.set3;
+
+import com.hexaware.day18.set3.DiscountCalculator.DiscountBreakdown;
+import com.hexaware.day18.set3.DiscountCalculator.DiscountRequest;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class DiscountCalculatorTest {
+
+    private static Instant suiteStartTime;
+    private DiscountCalculator calculator;
+
+    @BeforeAll
+    static void beforeAllTests() {
+        // Expensive / shared one-time setup per test class (e.g., loading reference tables/config)
+        suiteStartTime = Instant.now();
+    }
+
+    @AfterAll
+    static void afterAllTests() {
+        // One-time cleanup after all tests in this class finish
+        suiteStartTime = null;
+    }
+
+    @BeforeEach
+    void setUp() {
+        assertNotNull(suiteStartTime);
+        calculator = new DiscountCalculator();
+    }
+
+    @AfterEach
+    void tearDown() {
+        calculator = null;
+    }
+
+    @Test
+    @DisplayName("Reproduces and verifies fix for coupon + loyalty discount not applying twice")
+    void shouldNotApplyCouponAndLoyaltyDiscountTwice() {
+        // On ₹2,000.00 with 15% coupon + 10% loyalty:
+        // Total discount rate is 25% -> ₹500.00 off -> ₹1,500.00 final (not double-discounted to ₹1,275.00 or lower)
+        DiscountRequest req = new DiscountRequest(
+                new BigDecimal("2000.00"),
+                new BigDecimal("15.00"),
+                new BigDecimal("10.00")
+        );
+
+        DiscountBreakdown result = calculator.calculateFinalPrice(req);
+
+        assertAll("Combined coupon + loyalty assertions",
+                () -> assertEquals(0, new BigDecimal("25.00").compareTo(result.effectiveDiscountPercent())),
+                () -> assertEquals(0, new BigDecimal("500.00").compareTo(result.discountAmount())),
+                () -> assertEquals(0, new BigDecimal("1500.00").compareTo(result.finalAmount())),
+                () -> assertFalse(result.capApplied())
+        );
+    }
+
+    @ParameterizedTest
+    @DisplayName("Discount cap at 30% boundary and above-cap scenarios")
+    @CsvSource({
+            "1000.00, 20.00, 10.00, 30.00, 300.00, 700.00, false",
+            "1000.00, 25.00, 15.00, 30.00, 300.00, 700.00, true",
+            "4000.00, 30.00, 20.00, 30.00, 1200.00, 2800.00, true"
+    })
+    void shouldEnforceThirtyPercentDiscountCap(
+            BigDecimal subtotal,
+            BigDecimal couponPct,
+            BigDecimal loyaltyPct,
+            BigDecimal expectedPct,
+            BigDecimal expectedDiscount,
+            BigDecimal expectedFinal,
+            boolean expectedCapApplied) {
+
+        DiscountBreakdown result = calculator.calculateFinalPrice(
+                new DiscountRequest(subtotal, couponPct, loyaltyPct)
+        );
+
+        assertAll("Discount cap boundary checks",
+                () -> assertEquals(0, expectedPct.compareTo(result.effectiveDiscountPercent())),
+                () -> assertEquals(0, expectedDiscount.compareTo(result.discountAmount())),
+                () -> assertEquals(0, expectedFinal.compareTo(result.finalAmount())),
+                () -> assertEquals(expectedCapApplied, result.capApplied())
+        );
+    }
+
+    @Test
+    @DisplayName("Invalid subtotal or out-of-range discount percentages throw IllegalArgumentException")
+    void shouldThrowOnInvalidInputs() {
+        assertAll("Exception path checks",
+                () -> assertThrows(IllegalArgumentException.class, () ->
+                        calculator.calculateFinalPrice(new DiscountRequest(BigDecimal.ZERO, new BigDecimal("10.00"), BigDecimal.ZERO))),
+                () -> assertThrows(IllegalArgumentException.class, () ->
+                        calculator.calculateFinalPrice(new DiscountRequest(new BigDecimal("-100.00"), new BigDecimal("10.00"), BigDecimal.ZERO))),
+                () -> assertThrows(IllegalArgumentException.class, () ->
+                        calculator.calculateFinalPrice(new DiscountRequest(new BigDecimal("1000.00"), new BigDecimal("-5.00"), BigDecimal.ZERO))),
+                () -> assertThrows(IllegalArgumentException.class, () ->
+                        calculator.calculateFinalPrice(new DiscountRequest(new BigDecimal("1000.00"), new BigDecimal("105.00"), BigDecimal.ZERO))),
+                () -> assertThrows(IllegalArgumentException.class, () ->
+                        calculator.calculateFinalPrice(new DiscountRequest(new BigDecimal("1000.00"), BigDecimal.ZERO, new BigDecimal("120.00")))),
+                () -> assertThrows(NullPointerException.class, () ->
+                        calculator.calculateFinalPrice(null))
+        );
+    }
+}
