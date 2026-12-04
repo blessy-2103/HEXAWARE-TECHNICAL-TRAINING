@@ -1,0 +1,99 @@
+package com.hexaware.day18.set1;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Objects;
+
+public class LoanEligibilityService {
+
+    public static final int MIN_AGE = 21;
+    public static final int MIN_CREDIT_SCORE = 650;
+    public static final int PRIME_CREDIT_SCORE = 750;
+    public static final BigDecimal MIN_MONTHLY_INCOME = new BigDecimal("25000.00");
+    public static final BigDecimal MAX_DEBT_TO_INCOME_RATIO = new BigDecimal("0.50");
+    public static final int MIN_TENURE_MONTHS = 6;
+    public static final BigDecimal MAX_LOAN_AMOUNT = new BigDecimal("5000000.00");
+
+    public enum Tier {
+        PRIME,
+        STANDARD,
+        REJECTED
+    }
+
+    public record Applicant(
+            String name,
+            int age,
+            int creditScore,
+            BigDecimal monthlyIncome,
+            BigDecimal existingMonthlyDebt,
+            int employmentTenureMonths,
+            BigDecimal requestedLoanAmount
+    ) {}
+
+    public record EligibilityDecision(
+            boolean eligible,
+            Tier tier,
+            String reasonCode,
+            BigDecimal offeredRatePercent
+    ) {}
+
+    public EligibilityDecision evaluate(Applicant applicant) {
+        Objects.requireNonNull(applicant, "Applicant must not be null");
+        validateInputs(applicant);
+
+        if (applicant.age() < MIN_AGE) {
+            return new EligibilityDecision(false, Tier.REJECTED, "AGE_BELOW_MINIMUM", BigDecimal.ZERO);
+        }
+        if (applicant.creditScore() < MIN_CREDIT_SCORE) {
+            return new EligibilityDecision(false, Tier.REJECTED, "LOW_CREDIT_SCORE", BigDecimal.ZERO);
+        }
+        if (applicant.monthlyIncome().compareTo(MIN_MONTHLY_INCOME) < 0) {
+            return new EligibilityDecision(false, Tier.REJECTED, "INSUFFICIENT_INCOME", BigDecimal.ZERO);
+        }
+        if (applicant.employmentTenureMonths() < MIN_TENURE_MONTHS) {
+            return new EligibilityDecision(false, Tier.REJECTED, "INSUFFICIENT_TENURE", BigDecimal.ZERO);
+        }
+        if (applicant.requestedLoanAmount().compareTo(MAX_LOAN_AMOUNT) > 0) {
+            return new EligibilityDecision(false, Tier.REJECTED, "EXCEEDS_MAX_LOAN_LIMIT", BigDecimal.ZERO);
+        }
+
+        BigDecimal estimatedMonthlyEmi = estimateMonthlyEmi(applicant.requestedLoanAmount());
+        BigDecimal totalObligation = applicant.existingMonthlyDebt().add(estimatedMonthlyEmi);
+        BigDecimal dti = totalObligation.divide(applicant.monthlyIncome(), 4, RoundingMode.HALF_UP);
+
+        if (dti.compareTo(MAX_DEBT_TO_INCOME_RATIO) > 0) {
+            return new EligibilityDecision(false, Tier.REJECTED, "HIGH_DEBT_BURDEN", BigDecimal.ZERO);
+        }
+
+        if (applicant.creditScore() >= PRIME_CREDIT_SCORE) {
+            return new EligibilityDecision(true, Tier.PRIME, "ELIGIBLE_PRIME", new BigDecimal("8.50"));
+        }
+        return new EligibilityDecision(true, Tier.STANDARD, "ELIGIBLE_STANDARD", new BigDecimal("9.75"));
+    }
+
+    private void validateInputs(Applicant a) {
+        if (a.age() <= 0) {
+            throw new IllegalArgumentException("Age must be positive");
+        }
+        if (a.creditScore() < 300 || a.creditScore() > 900) {
+            throw new IllegalArgumentException("Credit score must be between 300 and 900");
+        }
+        if (a.monthlyIncome() == null || a.monthlyIncome().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Monthly income must be positive");
+        }
+        if (a.existingMonthlyDebt() == null || a.existingMonthlyDebt().compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Existing monthly debt cannot be negative");
+        }
+        if (a.requestedLoanAmount() == null || a.requestedLoanAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Requested loan amount must be positive");
+        }
+        if (a.employmentTenureMonths() < 0) {
+            throw new IllegalArgumentException("Employment tenure cannot be negative");
+        }
+    }
+
+    private BigDecimal estimateMonthlyEmi(BigDecimal loanAmount) {
+        // Simplified 2% monthly indicative installment factor for deterministic rule testing
+        return loanAmount.multiply(new BigDecimal("0.02")).setScale(2, RoundingMode.HALF_UP);
+    }
+}
