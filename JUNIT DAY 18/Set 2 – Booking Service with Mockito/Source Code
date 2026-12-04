@@ -1,0 +1,125 @@
+package com.hexaware.day18.set2;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+
+public class BookingService {
+
+    public enum Status {
+        CONFIRMED,
+        CANCELLED,
+        FAILED
+    }
+
+    public record Booking(
+            String bookingId,
+            String travelerName,
+            String routeCode,
+            LocalDate travelDate,
+            int seats,
+            BigDecimal totalFare,
+            Status status
+    ) {}
+
+    public record PaymentResult(
+            boolean approved,
+            String transactionRef,
+            String message
+    ) {}
+
+    public interface BookingDao {
+        Booking save(Booking booking);
+        Optional<Booking> findById(String bookingId);
+        List<Booking> findByTravelerName(String travelerName);
+        List<Booking> findAll();
+    }
+
+    public interface PaymentGateway {
+        PaymentResult charge(String travelerName, String bookingId, BigDecimal amount);
+    }
+
+    private final BookingDao bookingDao;
+    private final PaymentGateway paymentGateway;
+
+    public BookingService(BookingDao bookingDao, PaymentGateway paymentGateway) {
+        this.bookingDao = Objects.requireNonNull(bookingDao, "BookingDao must not be null");
+        this.paymentGateway = Objects.requireNonNull(paymentGateway, "PaymentGateway must not be null");
+    }
+
+    public boolean hasSeatsAvailable(int availableSeats, int requestedSeats) {
+        if (availableSeats < 0) {
+            throw new IllegalArgumentException("Available seats cannot be negative");
+        }
+        if (requestedSeats <= 0) {
+            throw new IllegalArgumentException("Requested seats must be positive");
+        }
+        return requestedSeats <= availableSeats;
+    }
+
+    public Booking createBooking(
+            String travelerName,
+            String routeCode,
+            LocalDate travelDate,
+            int availableSeats,
+            int requestedSeats,
+            BigDecimal farePerSeat
+    ) {
+        Objects.requireNonNull(travelerName, "Traveler name must not be null");
+        Objects.requireNonNull(routeCode, "Route code must not be null");
+        Objects.requireNonNull(travelDate, "Travel date must not be null");
+        Objects.requireNonNull(farePerSeat, "Fare per seat must not be null");
+
+        if (travelerName.isBlank()) {
+            throw new IllegalArgumentException("Traveler name must not be blank");
+        }
+        if (farePerSeat.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Fare per seat must be positive");
+        }
+        if (!hasSeatsAvailable(availableSeats, requestedSeats)) {
+            throw new IllegalStateException("Insufficient seats available for route " + routeCode);
+        }
+
+        BigDecimal totalFare = farePerSeat.multiply(BigDecimal.valueOf(requestedSeats));
+        String bookingId = "BK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+
+        PaymentResult paymentResult = paymentGateway.charge(travelerName, bookingId, totalFare);
+        if (!paymentResult.approved()) {
+            Booking failedBooking = new Booking(
+                    bookingId, travelerName, routeCode, travelDate, requestedSeats, totalFare, Status.FAILED
+            );
+            return bookingDao.save(failedBooking);
+        }
+
+        Booking confirmedBooking = new Booking(
+                bookingId, travelerName, routeCode, travelDate, requestedSeats, totalFare, Status.CONFIRMED
+        );
+        return bookingDao.save(confirmedBooking);
+    }
+
+    public Optional<Booking> findBooking(String bookingId) {
+        if (bookingId == null || bookingId.isBlank()) {
+            return Optional.empty();
+        }
+        return bookingDao.findById(bookingId);
+    }
+
+    public List<Booking> getConfirmedBookingsForTraveler(String travelerName) {
+        if (travelerName == null || travelerName.isBlank()) {
+            return List.of();
+        }
+        return bookingDao.findByTravelerName(travelerName).stream()
+                .filter(b -> b.status() == Status.CONFIRMED)
+                .toList();
+    }
+
+    public BigDecimal calculateTotalConfirmedRevenue() {
+        return bookingDao.findAll().stream()
+                .filter(b -> b.status() == Status.CONFIRMED)
+                .map(Booking::totalFare)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+}
