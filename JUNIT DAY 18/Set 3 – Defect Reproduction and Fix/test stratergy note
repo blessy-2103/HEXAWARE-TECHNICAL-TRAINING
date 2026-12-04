@@ -1,0 +1,5 @@
+Manual Testing: Best for exploratory testing, usability and visual checks, checkout flow intuition, and investigating unfamiliar failure symptoms where human judgment spots subtle UX or copy issues that scripted checks miss.
+
+Automated Testing (Unit, Integration, API/UI Regression): Best for fast, repeatable verification on every commit or pull request—covering deterministic business rules, boundary/edge values, error handling, and regression protection against previously fixed bugs like double discounts.
+
+Where Performance Testing Fits: Performance testing (load, stress, spike, and soak tests) belongs in a dedicated staging or performance environment with production-like data volumes, network latency, and concurrency—not inside unit test suites—to measure response latency, throughput, connection pool behavior, and memory stability under realistic load.
