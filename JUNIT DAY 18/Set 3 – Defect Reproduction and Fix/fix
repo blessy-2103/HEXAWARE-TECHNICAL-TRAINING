@@ -1,0 +1,70 @@
+package com.hexaware.day18.set3;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Objects;
+
+public class DiscountCalculator {
+
+    public static final BigDecimal MAX_DISCOUNT_PERCENT = new BigDecimal("30.00");
+    public static final BigDecimal HUNDRED = new BigDecimal("100.00");
+
+    public record DiscountRequest(
+            BigDecimal subtotal,
+            BigDecimal couponDiscountPercent,
+            BigDecimal loyaltyDiscountPercent
+    ) {}
+
+    public record DiscountBreakdown(
+            BigDecimal subtotal,
+            BigDecimal effectiveDiscountPercent,
+            BigDecimal discountAmount,
+            BigDecimal finalAmount,
+            boolean capApplied
+    ) {}
+
+    public DiscountBreakdown calculateFinalPrice(DiscountRequest request) {
+        Objects.requireNonNull(request, "DiscountRequest must not be null");
+        validate(request);
+
+        BigDecimal subtotal = request.subtotal().setScale(2, RoundingMode.HALF_UP);
+        BigDecimal couponPct = request.couponDiscountPercent();
+        BigDecimal loyaltyPct = request.loyaltyDiscountPercent();
+
+        // Defect fix: combine coupon and loyalty discounts once and enforce the max cap,
+        // rather than applying coupon discount and then re-applying/stacking uncapped loyalty discount.
+        BigDecimal rawCombinedPct = couponPct.add(loyaltyPct);
+        boolean capApplied = rawCombinedPct.compareTo(MAX_DISCOUNT_PERCENT) > 0;
+        BigDecimal effectivePct = capApplied ? MAX_DISCOUNT_PERCENT : rawCombinedPct;
+
+        BigDecimal discountAmount = subtotal
+                .multiply(effectivePct)
+                .divide(HUNDRED, 2, RoundingMode.HALF_UP);
+
+        BigDecimal finalAmount = subtotal.subtract(discountAmount).max(BigDecimal.ZERO);
+
+        return new DiscountBreakdown(
+                subtotal,
+                effectivePct.setScale(2, RoundingMode.HALF_UP),
+                discountAmount,
+                finalAmount,
+                capApplied
+        );
+    }
+
+    private void validate(DiscountRequest req) {
+        if (req.subtotal() == null || req.subtotal().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Subtotal must be positive");
+        }
+        if (req.couponDiscountPercent() == null
+                || req.couponDiscountPercent().compareTo(BigDecimal.ZERO) < 0
+                || req.couponDiscountPercent().compareTo(HUNDRED) > 0) {
+            throw new IllegalArgumentException("Coupon discount percent must be between 0 and 100");
+        }
+        if (req.loyaltyDiscountPercent() == null
+                || req.loyaltyDiscountPercent().compareTo(BigDecimal.ZERO) < 0
+                || req.loyaltyDiscountPercent().compareTo(HUNDRED) > 0) {
+            throw new IllegalArgumentException("Loyalty discount percent must be between 0 and 100");
+        }
+    }
+}
