@@ -1,0 +1,73 @@
+Agentic SDLC Foundations – Set 1: Add a Discount Rule to Checkout
+
+1. Agentic SDLC Flow Diagram (Requirement to Documentation)
+
+[1. Requirement Understanding]
+     |  ("buy two, get 10 percent off" rule on checkout)
+     v
+[2. Context & Repo Exploration] (Read-only: checkout service, pricing/cart classes, tests, ticket)
+     |
+     v
+[3. Plan & Checkpoint A] ---> [Human Review: Tech Lead / Feature Owner approves plan]
+     |
+     v
+[4. Code & Unit Test Implementation] (Feature branch: implement discount rule + tests)
+     |
+     v
+[5. Test Execution & Verification] (Run test runner; verify unit & checkout pricing tests pass)
+     |
+     v
+[6. Documentation Draft] (Update README / API / rule notes & ticket status)
+     |
+     v
+[7. PR & Checkpoint B] ---> [Human Review: Code Reviewer / Maintainer approves PR & merge]
+     |
+     v
+[8. Merge to Feature/Integration Branch & Release]
+
+------------------------------------------------------------------------
+
+2. Tools, Read-Only Actions vs. Approval-Required Actions
+
+- Repository Tool (Git / Codebase):
+  - Read-only: Search files, inspect checkout/pricing/discount classes, read git history and diffs.
+  - Needs approval: Creating/pushing feature branches, committing code/doc changes, opening pull requests, and merging into target branches (never direct push/commit to main).
+
+- Test Runner (Maven / Gradle / CI):
+  - Read-only: Inspecting test reports and build logs.
+  - Needs approval (or gated execution): Running test suites or triggering CI builds if configured with write/external side effects, or running full integration suites beyond scoped unit/checkout tests.
+
+- Issue Tracker (Jira / GitLab / GitHub Issues):
+  - Read-only: Reading ticket acceptance criteria, comments, and linked issues.
+  - Needs approval: Updating ticket status to In Review / Done, posting external/stakeholder comments, or closing issues.
+
+------------------------------------------------------------------------
+
+3. Human-in-the-Loop Checkpoints & Approvers
+
+- Checkpoint 1 – Plan & Scope Approval (Before writing/modifying code):
+  - Approver: Feature Lead or Senior Backend Engineer on the checkout team.
+  - Checks: Confirms interpretation of "buy two, get 10 percent off" (e.g., per qualifying item vs. cart subtotal, rounding, stacking rules) and target files.
+
+- Checkpoint 2 – Code, Test & Documentation Review (Before merge):
+  - Approver: Assigned Code Reviewer / Checkout Maintainer (via Pull Request).
+  - Checks: Verifies business logic accuracy, edge cases (quantity < 2, exact multiples of 2, currency rounding, existing discounts), passing tests, and accurate documentation.
+
+- Checkpoint 3 – Release / Production Rollout Approval (If deploying beyond feature branch):
+  - Approver: Release Owner / Engineering Manager.
+  - Checks: Confirms CI checks, PR sign-off, and rollout/rollback readiness.
+
+------------------------------------------------------------------------
+
+4. Guardrails
+
+1. No direct commits or pushes to main/protected branches: All work happens on a feature branch and enters main only through an approved pull request.
+2. No access to production data or secrets: The agent works only against local/mocked test fixtures and non-production code—never live customer orders, production databases, or credentials.
+3. Mandatory test execution before PR/completion: Changes must compile and pass relevant unit and checkout tests, with results recorded for human review.
+
+------------------------------------------------------------------------
+
+5. Why This Agent Differs from a Simple Chatbot
+
+A simple chatbot answers a prompt in a single turn or back-and-forth chat using only the text you paste and general model knowledge—it does not inspect your repository, run test commands, track multi-step progress across tools, or pause at workflow checkpoints to propose concrete repository changes. An SDLC agent operates in a goal-driven loop: it reads repository context and issue requirements, plans steps, invokes tools (code search, test runner, issue tracker), checks test feedback, drafts code and documentation, and routes changes through human-in-the-loop approvals.
+```[cite: 4]
