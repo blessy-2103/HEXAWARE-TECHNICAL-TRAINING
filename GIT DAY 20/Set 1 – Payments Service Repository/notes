@@ -1,0 +1,63 @@
+# Set 1 – Payments Service Repository (Deliverables)
+
+
+
+## 1. `git log --oneline --graph` Output
+*   f9c2a10 (HEAD -> main) Merge branch 'feature/refund-validation' into main
+|\
+| * 8b41e72 (origin/feature/refund-validation) test: add unit tests for refund validation edge cases
+| * 5d19c04 feat: validate refund amount against original payment
+| * 2a07b31 feat: add refund validation request DTO and controller check
+|/
+*   e410d88 Merge branch 'hotfix/payment-timeout' into main
+|\
+| * 7c63a19 (hotfix/payment-timeout) fix: increase gateway read timeout to prevent false failures
+|/
+*   c3b8e01 Resolve merge conflict across PaymentService, RefundService, and config
+|\
+| * 9f12d44 (branch-b) chore: update retry and timeout properties
+| * 4a88c10 (branch-a) refactor: extract payment status transition helper
+|/
+* 1120a05 chore: configure Java .gitignore and base project structure
+* 0981f22 feat: add payment entity and repository layer
+* 0744e90 feat: add payment initiation service
+* 0512c33 feat: add global exception handler for payment errors
+* 0301a11 chore: initialize payments service Spring Boot project
+
+---
+
+## 2. Pull Request / Merge Request Details & Peer Review Comments
+
+### PR Description (`feature/refund-validation` -> `main`)
+- **Title:** feat: add refund validation for payment transactions
+- **Summary:** Validates refund requests before invoking the payment gateway. Checks payment existence, eligible status (`CAPTURED` / `SETTLED`), and ensures cumulative refunds do not exceed the original payment amount.
+- **Testing:** Added unit tests covering valid full/partial refunds, over-refund attempts, non-refundable statuses, and missing payment IDs.
+- **Screenshots Attached:**
+  1. [Attach screenshot of the open/merged PR description page]
+  2. [Attach screenshot of the peer review comments thread]
+
+### Peer Review Comments (5 Comments)
+1. **Naming:** Rename `checkAmt()` to `validateRefundAmount(BigDecimal requestedAmount, Payment payment)` so the method name clearly reflects its purpose and inputs.
+2. **Logic:** Validate against cumulative refunded amount (`alreadyRefunded + requestedAmount`) rather than only `payment.getAmount()`, otherwise multiple partial refunds can exceed the original charge.
+3. **Error Handling:** Throw a domain-specific `RefundValidationException` (mapped to HTTP 400/422 via `@ControllerAdvice`) instead of a generic `RuntimeException`, and include `paymentId` in logs without logging sensitive card/account data.
+4. **Tests:** Add a boundary unit test where `requestedAmount` equals the exact remaining refundable balance, plus a test for duplicate idempotency keys.
+5. **Readability:** Extract the status check into an `isEligibleForRefund(payment.getStatus())` helper method to keep `validateRefund()` concise and easy to read.
+
+---
+
+## 3. Short Note on Each Git Command Used
+- `git init`: Initializes a new local Git repository in the project folder.
+- `git config user.name` / `git config user.email`: Configures the author name and email attached to commits.
+- `git status`: Shows modified, staged, and untracked files in the working directory.
+- `git diff`: Displays line-by-line changes and conflict markers before committing.
+- `git add <file>`: Stages specific files (such as `.gitignore`, source code, or resolved conflict files) for commit.
+- `git commit -m "<message>"`: Records staged changes as a snapshot in local history with a meaningful message.
+- `git checkout -b <branch>` / `git switch -c <branch>`: Creates and switches to a new feature or hotfix branch.
+- `git push -u origin <branch>`: Pushes local branch commits to the remote GitLab repository and sets upstream tracking.
+- `git merge <branch>`: Combines another branch's changes into the current branch; pauses on overlapping edits to allow manual conflict resolution.
+- `git stash push -m "<message>"`: Temporarily saves uncommitted changes so you can switch branches for an urgent hotfix.
+- `git stash pop`: Re-applies the stashed changes after returning from the hotfix branch and removes the stash entry.
+- `git reset --hard <commit>`: Moves the branch pointer and working directory back to an earlier commit, dropping later commits from the branch.
+- `git reflog`: Shows a log of recent HEAD and branch tip movements, allowing you to locate the hash of a commit dropped by an incorrect reset.
+- `git cherry-pick <hash>` / `git reset --hard <hash>`: Restores the recovered commit hash back onto the branch.
+```[cite: 1]
