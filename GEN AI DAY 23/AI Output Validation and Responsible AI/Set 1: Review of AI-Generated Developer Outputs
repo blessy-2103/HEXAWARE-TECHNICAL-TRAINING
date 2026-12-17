@@ -1,0 +1,61 @@
+AI Output Validation and Responsible AI – Set 1: Review of AI-Generated Developer Outputs
+
+1. Accept / Revise / Reject Checklist
+
+- (a) Function that builds a database query by joining user input into the SQL text
+  - Decision: Reject
+  - Reason: String concatenation of user input into SQL creates a critical SQL injection vulnerability; fix by rewriting with parameterised queries / prepared statements rather than accepting unsafe code.
+
+- (b) Summary that names a library version that does not exist
+  - Decision: Revise
+  - Reason: The core idea may be usable, but the non-existent library version is a hallucination; verify against actual dependency/build files and official docs and replace with a valid version.
+
+- (c) Test suite whose assertions always pass
+  - Decision: Revise
+  - Reason: Tautological or no-op assertions give false confidence and fail to catch real defects; rewrite assertions to verify actual expected behaviour, edge cases, and failure paths.
+
+- (d) Clear explanation of a pagination algorithm that matches the requirement
+  - Decision: Accept (subject to verification)
+  - Reason: Clear and aligned with the requested pagination behaviour, though still verify boundary conditions (page size, offset/cursor logic, empty results) against code/specs.
+
+------------------------------------------------------------------------
+
+2. Checks to Run for Each Output
+
+- Output (a) – SQL query built by concatenating user input:
+  - Compile/run: Check syntax and run against a test database using normal and adversarial/malicious-style inputs.
+  - Tests: Add security/input-validation tests (e.g., special characters, quotes, SQL syntax payloads) and confirm parameterised binding prevents query tampering.
+  - Requirement comparison: Verify it fulfils the intended query logic safely using prepared statements/ORM parameters.
+
+- Output (b) – Summary naming a non-existent library version:
+  - Compile/run: Check `pom.xml` / `build.gradle` / lockfile and test building against the real library version.
+  - Tests: Run build and unit/integration tests with the verified library version to confirm API compatibility.
+  - Requirement comparison: Confirm every claimed feature, method, or version detail matches the real library release and project requirement.
+
+- Output (c) – Test suite whose assertions always pass:
+  - Compile/run: Compile and execute the test runner; temporarily break the target logic or pass invalid inputs to see if tests fail as expected.
+  - Tests: Audit every test case for real assertions, proper mocks/fixtures, and coverage of positive, negative, and boundary cases.
+  - Requirement comparison: Ensure each test maps to an actual functional requirement or acceptance criterion.
+
+- Output (d) – Pagination algorithm explanation:
+  - Compile/run: Trace or run a small implementation/example with boundary inputs (page 0/1, page size 1, total items < page size, exact multiple, empty list).
+  - Tests: Check unit tests covering pagination edge cases and off-by-one boundaries.
+  - Requirement comparison: Confirm the algorithm matches the required pagination style (offset/limit vs. keyset/cursor) and response metadata.
+
+------------------------------------------------------------------------
+
+3. Security Issues & Risk Explanation
+
+- Primary security issue: Output (a) – joining user input directly into SQL text.
+- Risk: SQL injection can allow an attacker to manipulate query logic, read unauthorised or sensitive database records, bypass checks, or modify/delete data depending on database permissions and driver settings. (Output (b) can also create supply-chain/build confusion if someone looks up a bogus version or falls for typosquatting.)
+
+------------------------------------------------------------------------
+
+4. Corrected Versions / Revised Prompts for Outputs Marked "Revise"
+
+- For Output (b) – Revised Prompt (to replace the non-existent version):
+  "Review this summary and list only real library versions verified in the provided pom.xml / build.gradle / official release notes. For any version not present in those sources, mark it as 'Unverified — check dependency file' instead of guessing a version number. [Paste summary and dependency snippet]"
+
+- For Output (c) – Revised Prompt (to fix always-passing assertions):
+  "Rewrite this unit test suite so every test has meaningful assertions that fail when the implementation breaks. Include tests for normal input, boundary values, and invalid/error cases, avoid trivial or always-true assertions, and explain what bug each test is designed to catch. [Paste code and test suite]"
+```[cite: 4]
