@@ -1,0 +1,46 @@
+AI Output Validation and Responsible AI – Set 2: Responsible Use – Confidential Information
+
+1. Breaches of Responsible-Use Principles
+
+- Privacy: Pasting real customer email addresses from a customer table into a public AI tool exposes personal identifiable information (PII) outside approved data boundaries, risking privacy policy and regulatory violations.
+- Security: Pasting an active API key into a public AI tool compromises a secret credential—once entered into an external/public system, treat it as potentially exposed and vulnerable to unauthorised use.
+- Confidentiality: Sharing internal/client customer table data with a public tool breaches data-confidentiality expectations and client trust boundaries.
+- Intellectual Property / Governance: Submitting proprietary database schemas, business data, or client-related context into a public tool can conflict with client agreements, data-residency rules, and internal AI governance policies.
+
+------------------------------------------------------------------------
+
+2. Immediate Actions (Notifications, Rotation & Removal)
+
+- Who to notify: Immediately notify the team lead / engineering manager, information security / incident response team, and data/application owner (and escalate per internal incident policy if client/customer data exposure is confirmed).
+- What to rotate: Immediately revoke and rotate the exposed API key (and any related tokens/credentials that could share scope or environment access), then update consuming services/configurations securely.
+- What to remove / contain: Delete or clear the prompt/chat history in the AI tool if permitted by the platform, ensure the pasted data is not stored in local notes/scratchpads/logs, audit whether any customer records or keys were committed or logged elsewhere, and document the incident timeline.
+
+------------------------------------------------------------------------
+
+3. Rewritten Request (Without Exposing Sensitive Data)
+
+"I am debugging a backend service that reads customer records from a table with columns (id, email, status, created_at) and calls an external API using a configured API key. Using synthetic/dummy test data only and environment-variable placeholders (e.g., API_KEY_PLACEHOLDER, user@example.com), help me check why the lookup/API call fails when email is null or malformed. Do not use real customer data or real keys."
+
+------------------------------------------------------------------------
+
+4. Five Do's and Five Don'ts for GenAI on Client Projects
+
+Five Do's:
+1. Use only organisation-approved AI tools configured for the client/project.
+2. Scrub or replace sensitive data with synthetic/anonymised test examples before prompting.
+3. Verify generated code, SQL, commands, and explanations before using them.
+4. Keep human reviewers in charge of commits, data access, and security decisions.
+5. Follow internal incident reporting and data-handling policies immediately if a mistake happens.
+
+Five Don'ts:
+1. Never paste customer PII (names, emails, phone numbers, addresses, IDs, account/payment info).
+2. Never paste API keys, passwords, tokens, connection strings, or private keys.
+3. Never paste raw production database dumps, internal logs with secrets, or restricted client files.
+4. Never trust AI output blindly without testing, reviewing, and checking edge cases.
+5. Never bypass code review, security checks, or client confidentiality rules for speed.
+
+------------------------------------------------------------------------
+
+5. Why Human Accountability and Approval Are Required
+
+AI tools do not bear legal, security, financial, or operational responsibility for outcomes, nor can they reliably judge client context, compliance rules, or hidden risks on their own. Requiring human accountability and explicit approval ensures someone qualified owns every change, validates accuracy and safety, and takes responsibility when code or data reaches a client or production system.
