@@ -1,0 +1,28 @@
+
+
+```text
+             [ Scheduled Month-End Batch / Report Triggers ]
+                                   |
+                                   v
+             +-----------------------------------------------+
+             |        Private Compute Subnet (Auto Scaling)  |
+             |  +-----------------------------------------+  |
+             |  |  Report Generator Service (Containers)  |  |
+             |  |  Scales up at month-end; scales down    |  |
+             |  |  to minimal/zero tasks mid-month        |  |
+             |  +-----------------------------------------+  |
+             +-----------------------------------------------+
+                       |                           |
+                       v                           v
+      +---------------------------------+ +-------------------------+
+      |   Managed MySQL 8.4 LTS (RDS)   | |   Amazon S3             |
+      |   (Private DB Subnet; Read      | |   (Generated Reports,   |
+      |    Replica for heavy queries)   | |    Archives, Lifecycle) |
+      +---------------------------------+ +-------------------------+
+                       |                           |
+                       +-------------+-------------+
+                                     |
+                                     v
+             +-----------------------------------------------+
+             |   Amazon CloudWatch (Metrics, Logs, Alarms)   |
+             +-----------------------------------------------+
