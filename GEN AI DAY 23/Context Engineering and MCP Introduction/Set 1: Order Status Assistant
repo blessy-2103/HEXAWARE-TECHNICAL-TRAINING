@@ -1,0 +1,51 @@
+Context Engineering and MCP Introduction – Set 1: Order Status Assistant
+
+1. Context Map (What Is Needed & Where It Comes From)
+
+- Goal: Answer "Where is my order?" accurately, concisely, and helpfully for customer-service agents. (Source: Agent system prompt / assistant specification)
+- Instructions: How to look up an order, interpret shipment/fulfilment states, handle missing or ambiguous details, and escalate exceptions. (Source: Agent playbook / SOP configuration)
+- Constraints: Only report verified order/shipment facts from tools; never guess delivery dates or expose internal-only system fields/tokens; mask or avoid unnecessary PII. (Source: Security, privacy & support policy rules)
+- Examples: Sample agent queries and good/bad response patterns for in-transit, delayed, delivered, and ambiguous order lookups. (Source: Prompt/few-shot examples & support QA guidelines)
+- Data: Order ID, customer/account reference (if permitted), current order status, carrier/tracking status, estimated/actual delivery dates, and line-item summary. (Source: Order management / OMS and shipping carrier systems via MCP)
+
+------------------------------------------------------------------------
+
+2. Conceptual Flow (One Question: "Where is order ORD-88412?")
+
+[Customer-Service Agent] asks "Where is order ORD-88412?"
+     |
+     v
+[AI Agent] (checks context; sees order ID ORD-88412 and requests lookup)
+     |
+     v
+[MCP Client] (formats tool call for order status)
+     |
+     v
+[MCP Server] (exposes order tools/resources & translates call to OMS API/DB)
+     |
+     v
+[Enterprise Tool / Data] (OMS & shipment tracker return status: IN_TRANSIT, ETA Dec 19, hub Chennai)
+     |
+     v
+[MCP Server -> MCP Client -> AI Agent] (returns structured order & shipment result)
+     |
+     v
+[Next Step] (AI Agent formats clear status update for the support agent, or offers tracking/escalation steps if delayed)
+
+------------------------------------------------------------------------
+
+3. MCP Architecture Roles in This Design
+
+- MCP Host: The application or workspace hosting the AI assistant/agent (e.g., support copilot / chat host) that manages user interaction, context assembly, and model execution.
+- MCP Client: The connector component inside the host that maintains a session with the MCP server, lists available tools/resources, sends invocations, and receives results.
+- MCP Server: A lightweight service exposing order-management capabilities over MCP and handling authentication/calls to the internal order/shipping systems.
+- MCP Tools: Executable actions the agent can invoke—such as `get_order_status(order_id)` or `get_shipment_tracking(tracking_id)`.
+- MCP Resources: Read-only contextual data/documents exposed by the server—such as order status definitions/glossary, return/delay policy notes, or order schemas.
+
+------------------------------------------------------------------------
+
+4. Impact of Poor Context on Answer Quality
+
+- Missing order ID: Without an order ID (or verifiable reference), the assistant cannot look up the specific order—it either has to ask a clarifying question or risks guessing/giving generic advice instead of an actual status.
+- Stale data: If cached or unsynced order/carrier data is fed into context, the assistant may report an old status (e.g., "Processing" or an outdated ETA) when the package is already out for delivery or delayed, leading to wrong information for the customer and wasted support escalations.
+```[cite: 4]
