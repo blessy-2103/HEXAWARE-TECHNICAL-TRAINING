@@ -1,0 +1,45 @@
+# Set 3 – Retail Pricing Engine Repository (Deliverables)
+
+
+## 1. Pull Request Evidence (`feature/festive-discount` -> `main`)
+- **PR / Merge Request Title:** `feat: add festive discount rule to pricing engine`
+- **Summary:** Adds configurable festive discount eligibility and calculation rules while keeping `main` deployable and synced with `upstream/main`.
+- **Screenshots Attached:**
+  1. [Attach screenshot of the PR description, diff, and passing CI checks]
+  2. [Attach screenshot of the peer-review checklist & comments thread]
+
+### Peer Code-Review Checklist & Outcomes
+- **Correctness:** Verified festive discount stacking/cap logic and rounding rules; confirmed no unintended discount applied outside the active festive window.
+- **Tests:** Added unit and integration tests for active festive dates, expired/upcoming dates, maximum discount caps, and multiple pricing rules.
+- **Security:** Checked that discount configuration inputs are validated against injection/malformed payloads and no internal admin keys or sensitive pricing overrides are exposed in logs.
+- **Readability:** Broke discount condition checks into clear helper methods with descriptive variable names and concise comments on business rules.
+
+---
+
+## 2. Bisect Log (`git bisect` Output & Bug Porting)
+Below is a sample `git bisect` session used to isolate the commit that introduced the price-calculation bug, followed by `git stash` and `git cherry-pick` to port the fix:
+
+```text
+$ git bisect start
+$git bisect bad HEAD$ git bisect good 6b2d901
+Bisecting: 3 revisions left to test after this (roughly 2 steps)
+[8e41c20] refactor: simplify discount tier lookup
+$ git bisect bad
+Bisecting: 1 revision left to test after this (roughly 1 step)
+[3f19a77] feat: apply festive promo multiplier before tax step
+$ git bisect good
+Bisecting: 0 revisions left to test after this (roughly 0 steps)
+[8e41c20] refactor: simplify discount tier lookup
+$ git bisect log
+git bisect start
+# status: waiting for both good and bad commits
+# bad: [c904e11] test: add festive campaign pricing cases
+git bisect bad c904e11
+# good: [6b2d901] chore: initial pricing engine setup
+git bisect good 6b2d901
+# bad: [8e41c20] refactor: simplify discount tier lookup
+git bisect bad 8e41c20
+# good: [3f19a77] feat: apply festive promo multiplier before tax step
+git bisect good 3f19a77
+# first bad commit: [8e41c20] refactor: simplify discount tier lookup
+$ git bisect reset
