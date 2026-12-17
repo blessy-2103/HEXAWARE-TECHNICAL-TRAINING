@@ -1,0 +1,77 @@
+Prompt Engineering Foundations – Set 2: Weak Prompts (Banking Operations)
+
+1. Original and Improved Prompts
+
+Task 1: Failed Payment Email
+Original Prompt:
+"Write an email to a customer about the failed payment"
+
+Improved Prompt:
+Role: Banking operations communication specialist.
+Context: A retail banking customer's recurring utility bill payment failed due to an insufficient balance on their linked savings account, and the system will retry once in 24 hours.
+Tone: Polite, reassuring, clear, and non-alarmist.
+Constraints: Do not disclose internal error codes, full account numbers, or balances; do not pressure the customer; keep it concise.
+Expected Output Format: Subject line plus a short email body (under 130 words) with placeholders like [Customer Name] and [Scheduled Retry Date].
+
+Task 2: Case Summary
+Original Prompt:
+"Summarise this case"
+
+Improved Prompt:
+Summarise the banking operations case notes below in no more than 90 words using this exact structure:
+- Issue: [1 sentence on the customer problem]
+- Action Taken: [1 sentence on steps already completed]
+- Next Step: [1 sentence on the pending owner and action]
+Stick strictly to facts in the notes. [Paste case notes]
+
+Task 3: Service-Level Report Paragraph
+Original Prompt:
+"Make this better"
+
+Improved Prompt:
+Audience: Banking operations leadership and SLA review committee.
+Task: Rewrite the service-level report paragraph below to improve clarity, executive readability, and precision while keeping all underlying metrics accurate.
+Rewrite Criteria:
+- Lead with SLA performance and key takeaway
+- Use crisp, factual business prose without filler
+- Highlight any SLA breach or remediation timeline clearly
+[Paste service-level report paragraph]
+
+------------------------------------------------------------------------
+
+2. Zero-Shot vs. Few-Shot Prompt Comparison
+
+Zero-Shot Prompt:
+"Classify this banking support ticket category as CARD_ISSUE, PAYMENT_FAILURE, or ACCOUNT_ACCESS: 'Customer cannot log in to mobile banking after updating phone number.'"
+
+Zero-Shot Output (Example):
+ACCOUNT_ACCESS. The user is unable to log in following a phone number change, which typically involves authentication or MFA/profile verification.
+
+Few-Shot Prompt (With Examples):
+Classify each banking support ticket into exactly one label: CARD_ISSUE, PAYMENT_FAILURE, or ACCOUNT_ACCESS. Return only the label and a one-line justification.
+
+Example 1:
+Ticket: "Debit card declined at POS terminal despite active card status."
+Output: CARD_ISSUE — Card transaction was declined at point of sale.
+
+Example 2:
+Ticket: "NEFT transfer debited account twice with pending settlement."
+Output: PAYMENT_FAILURE — Payment/transfer processing failed or duplicated.
+
+Now classify:
+Ticket: "Customer cannot log in to mobile banking after updating phone number."
+
+Few-Shot Output (Example):
+ACCOUNT_ACCESS — Login failure after profile/phone update relates to account access.
+
+Comparison:
+The few-shot prompt locks in the exact allowed labels and compact one-line output format, making batch classification more predictable than the zero-shot version.
+
+------------------------------------------------------------------------
+
+3. Quality Checklist Evaluation (Best Prompt: Task 2 Case Summary Prompt)
+
+- Correctness: Pass — Relies only on supplied case notes and enforces factual alignment without inventing details.
+- Relevance: Pass — Directly addresses banking operations case handoffs by surfacing issue, resolution steps taken, and next action.
+- Completeness: Pass — Specifies role/context implicitly through fixed fields (Issue, Action Taken, Next Step), strict word cap (<= 90 words), and no-fabrication constraint.
+- Safety: Pass — Avoids exposing sensitive customer data and prevents hallucinated actions or false promises to customers.
