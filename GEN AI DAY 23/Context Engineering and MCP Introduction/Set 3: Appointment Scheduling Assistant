@@ -1,0 +1,48 @@
+Context Engineering and MCP Introduction – Set 3: Appointment Scheduling Assistant
+
+1. Context Checklist (Required Context)
+
+- Doctor Schedules: Department, specialty, working days/hours, existing booked slots, buffer times, and open slot availability per clinician.
+- Patient Preferences: Preferred date/time window, preferred doctor or clinic location, language/accessibility needs, and in-person vs. teleconsultation preference.
+- Rules for Emergency Slots: Clinical triage criteria/urgency rules, reserved/priority slot policy, after-hours/emergency escalation instructions (e.g., directing acute emergencies to immediate emergency care rather than routine scheduling), and booking/override permissions.
+- Format of Expected Answer: Clear, concise list of proposed slots (date, day, time window, doctor/department, mode) plus any confirmation prompt or escalation note.
+
+------------------------------------------------------------------------
+
+2. MCP Flow Diagram (One Scheduling Request)
+
+[User / Staff] requests an appointment slot
+     |
+     v
+[AI Agent] (reads context & identifies needed scheduling action)
+     |
+     v
+[MCP Client] (sends tool request to MCP server)
+     |
+     v
+[MCP Server] (validates request & calls scheduling backend/tool)
+     |
+     v
+[Tool Call: find_available_slots(...)] ---> [Hospital Scheduling System / Calendar]
+     |                                            |
+     |<-------------------------------------------+
+     | (returns matching open slots & constraints)
+     v
+[Result -> MCP Server -> MCP Client -> AI Agent]
+     |
+     v
+[AI Agent] (formats clear slot options for user confirmation)
+
+------------------------------------------------------------------------
+
+3. Difference Between an MCP Tool and an MCP Resource (Scheduling Example)
+
+- MCP Tool: An action/function the assistant invokes to query or mutate state with parameters—such as `find_available_slots(department, date_range, urgency)` or `book_appointment(patient_id, slot_id)`.
+- MCP Resource: Read-only reference content or structured data exposed for context—such as the hospital's emergency-slot policy document, department triage guidelines, or clinic operating hours.
+
+------------------------------------------------------------------------
+
+4. How Context Quality Affects a Rescheduling Request
+
+- Accurate, fresh context (current slot availability, existing booking details, cancellation/reschedule window rules, and patient time preference): Lets the assistant locate the exact existing booking, check policy rules, and propose valid replacement slots without double-booking.
+- Poor context (stale slot cache, missing/wrong appointment ID, or missing reschedule/urgency rules): Can cause the assistant to offer already-taken slots, drop the original booking unintentionally, misclassify an urgent/follow-up visit, or ask repetitive questions.
