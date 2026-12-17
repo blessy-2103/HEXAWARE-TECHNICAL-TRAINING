@@ -1,0 +1,52 @@
+Agentic SDLC Foundations – Set 3: Generate API Documentation
+
+1. Agentic SDLC Flow Diagram (Detect Change -> Draft Docs -> Review Request)
+
+[1. API Change Detected] (Git diff / commit / PR modifies controllers, DTOs, routes, or OpenAPI spec)
+     |
+     v
+[2. Context & Source Gathering] (Read repository code, existing API specs, and doc templates)
+     |
+     v
+[3. Draft API Documentation] (Generate/update endpoint specs, schemas, status codes, examples)
+     |
+     v
+[4. Automated Validation] (Check schema syntax, broken links, internal-detail redactions)
+     |
+     v
+[5. Human Approval Checkpoint] ---> [API Owner / Tech Lead reviews & approves doc PR]
+     |                                    |
+     | (Approved)                         | (Rejected / Needs Rollback)
+     v                                    v
+[6. Publish to Docs System]        [Rollback Path: Revert doc commit/PR & keep prior version]
+
+------------------------------------------------------------------------
+
+2. Tools and Data Sources Used
+
+- Repository (Git / Source Code): Source of controllers, request/response DTOs, validation annotations, route definitions, and commit/PR diffs showing what changed.
+- API Definition (OpenAPI / Swagger specs or contract files): Machine-readable endpoint schemas, parameters, response codes, and payload examples that should stay aligned with implementation.
+- Documentation System (Docs repo / portal / wiki): Destination where human-readable API guides, endpoint references, and changelogs are stored and published.
+
+------------------------------------------------------------------------
+
+3. Approval Step and Rollback Path
+
+- Approval Step: Before publishing updated documentation to the live docs portal or merging the doc PR, an API maintainer or technical writer/lead reviews the diff against the actual code/OpenAPI contract to confirm accuracy, clarity, and safety.
+- Rollback Path: If inaccurate, misleading, or sensitive documentation is merged or published, revert the documentation commit/PR in Git, restore the previous known-good version in the documentation system, and re-run validation/approval before re-publishing.
+
+------------------------------------------------------------------------
+
+4. Risk-and-Control Table
+
+| Risk | Description | Control |
+| :--- | :--- | :--- |
+| Incorrect description | Generated docs misstate request/response fields, types, behaviour, or error codes compared to actual code. | Cross-check against OpenAPI/code diffs, run schema/contract validation, and require human API-owner review before merge. |
+| Leaked internal details | Docs accidentally expose internal feature flags, unannounced endpoints, stack traces, secrets, or internal network/DB details. | Apply redaction/allowlist rules to exclude internal/private annotations and run a security/review check prior to approval. |
+| Outdated references | Docs link to deprecated endpoints, old SDK versions, or removed fields that no longer exist. | Run automated link/reference checks and require updating or flagging deprecated items during PR review. |
+
+------------------------------------------------------------------------
+
+5. Comparison with AI-Assisted Code Completion
+
+AI-assisted code completion operates inline as you type, suggesting the next few tokens or lines inside a single editor buffer based on local cursor context, and only takes effect when you accept each suggestion. An SDLC documentation agent operates across workflow steps and tools: it detects API changes from repository diffs, gathers code and schema context, drafts structured documentation updates across files, runs checks, and opens a review request/PR with human sign-off and rollback controls.
