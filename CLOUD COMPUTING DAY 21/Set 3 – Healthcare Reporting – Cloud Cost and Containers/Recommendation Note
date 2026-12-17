@@ -1,0 +1,16 @@
+# Deployment Recommendation Note: Virtual Machines vs. Containers (Healthcare Month-End Reporting)
+
+## Context
+The healthcare reporting service experiences a bursty workload: heavy report-generation activity at month-end and low or idle usage during the rest of the month.
+
+## Comparison
+- **Virtual-Machine Deployment:** Runs a full guest operating system per instance, resulting in slower startup times, higher per-instance OS/memory overhead, and coarser scaling steps. Keeping enough capacity provisioned for month-end peaks leads to idle spend during quiet periods, while scaling on demand takes longer.
+- **Container-Based Deployment:** Packages the application and dependencies cleanly while sharing the host OS kernel, enabling faster startup times, better resource density, and fine-grained horizontal scaling.
+
+## Recommendation
+**Recommended Option:** **Container-based deployment**
+
+## Reasons
+1. **Faster scale-out for month-end spikes:** Containers start quickly and can scale out worker tasks smoothly when month-end reporting jobs surge.
+2. **Lower idle waste mid-month:** Worker tasks can scale down to a minimal baseline or zero when report generation is idle, avoiding paid overhead from over-provisioned VMs.
+3. **Consistent environment and portability:** Packaging the service and runtime dependencies in a container image ensures consistent behaviour across local testing, staging, and cloud environments.
