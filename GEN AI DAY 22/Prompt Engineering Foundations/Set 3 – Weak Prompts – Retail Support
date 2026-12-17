@@ -1,0 +1,51 @@
+Prompt Engineering Foundations – Set 3: Weak Prompts (Retail Support)
+
+1. Before / After Prompt Table & Explanations
+
+Item 1: Product Description
+- Before: "Describe this product"
+- After: "Write a 50-word product description for online shoppers browsing running shoes. Use a friendly, helpful tone. Do not make medical, injury-prevention, or guaranteed-performance claims. Product details: [Paste product specs]"
+- Why Improved: Sets a strict length cap (50 words), target audience, tone, and prohibited claims so copy stays accurate and compliant.
+
+Item 2: Delayed-Delivery Customer Response
+- Before: "Answer this customer"
+- After: "Draft a polite support reply to a customer whose order is delayed past the estimated delivery window. Policy context: standard delivery is 3–5 business days, delays over 2 extra days qualify for a ₹150 voucher or free cancellation before dispatch. Structure the reply into: (1) Empathetic opening, (2) Current status & policy option, and (3) Next step to confirm. Customer message: [Paste message]"
+- Why Improved: Grounds the reply in exact store/support policy and enforces a clear, empathetic structure.
+
+Item 3: Coupon-Validation Test Cases
+- Before: "Give me test cases"
+- After: "Generate unit test cases for a coupon-validation function using these rules: code must be active, non-expired, meet minimum cart subtotal, not exceed single-use limit per customer, and not apply to excluded clearance items. Return a Markdown table with columns: Test ID, Scenario, Input Conditions, Expected Result."
+- Why Improved: Supplies concrete business rules and locks the output into a scannable test-case table.
+
+------------------------------------------------------------------------
+
+2. Few-Shot Prompt for Feedback Classification (Positive / Neutral / Negative)
+
+Prompt:
+"Classify each retail customer feedback note into exactly one label: POSITIVE, NEUTRAL, or NEGATIVE. Return only the label and a one-line reason.
+
+Example 1:
+Feedback: 'Delivered a day early and the fabric quality is great for the price.'
+Output: POSITIVE — Expresses satisfaction with early delivery and product quality.
+
+Example 2:
+Feedback: 'Package arrived on Tuesday as scheduled; size fits as expected.'
+Output: NEUTRAL — States factual delivery and fit without strong praise or complaint.
+
+Example 3:
+Feedback: 'Received the wrong size and support has not replied for three days.'
+Output: NEGATIVE — Reports a fulfillment error and slow support response.
+
+Now classify:
+Feedback: [Paste customer feedback]"
+
+------------------------------------------------------------------------
+
+3. Three-Step Iterative Prompt Refinement
+
+- Step 1 (Initial): "Write a return policy explanation for customers."
+  Justification: Too broad—doesn't specify the channel, return window, or clarity requirements.
+- Step 2 (Add Policy & Audience): "Write a clear return policy summary for retail customers explaining our 15-day return window from delivery, original-tag condition requirement, and refund timeline."
+  Justification: Adds key policy facts and target reader, though formatting and exclusions still need tightening.
+- Step 3 (Add Structure, Exclusions & Tone): "Write a clear, customer-friendly return policy summary for our retail help centre in under 120 words. Cover: (1) 15-day return window from delivery, (2) unused items with original tags/packaging intact, (3) non-returnable items (innerwear, perishable goods, final-sale items), and (4) refunds processed to the original payment method within 5–7 business days after inspection. Use short bullet points and avoid legalistic jargon."
+  Justification: Enforces conciseness, covers key exceptions/timelines, and formats the response for easy scanning on a help page.
