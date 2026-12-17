@@ -1,0 +1,81 @@
+Prompt Engineering Foundations – Set 1: Weak Prompts (Developer Productivity)
+
+1. Rewritten Prompts & Prompt Comparison Table
+
+Original Prompt 1: Write code for login
+Improved Prompt:
+Role: Senior Java backend engineer.
+Context: Spring Boot 3 REST API with JWT authentication and a users(id, email, password_hash, role, active) table.
+Task: Write a login endpoint and service method that authenticates a user by email and password and returns a signed access token.
+Constraints: Never log passwords or raw tokens; use BCrypt password verification; return HTTP 401 on invalid credentials and HTTP 403 if the account is inactive.
+Expected Output: Clean Java controller, service, request/response DTOs, and concise notes on edge cases.
+Explanation of Improvement: Adds clear role, stack/schema context, explicit security and HTTP status constraints, and a concrete expected output format instead of an open-ended request.
+
+Original Prompt 2: Fix my SQL
+Improved Prompt:
+Fix this MySQL 8.4 report query that returns duplicate rows for daily customer orders:
+Schema:
+- customers(customer_id, name)
+- orders(order_id, customer_id, order_date, status, amount)
+- order_items(item_id, order_id, qty, unit_price)
+Sample Data:
+- orders: (101, 1, '2026-12-01', 'PAID', 500.00)
+- order_items: (1, 101, 2, 150.00), (2, 101, 1, 200.00)
+Expected Result: One row per order_id (101, customer 1, '2026-12-01', total_amount = 500.00, item_count = 2).
+Current Query & Issue: [Paste query and explain how joining order_items multiplies rows.]
+Explanation of Improvement: Supplies exact schema, concrete sample rows, the exact expected output row, and the current query so the model fixes the join/aggregation grain rather than guessing.
+
+Original Prompt 3: Explain this error
+Improved Prompt:
+Audience: Junior Java developer.
+Task: Explain the root cause of the stack trace below.
+Format: Use four short sections: (1) Plain-English Summary, (2) Failing Line & Call Flow, (3) Likely Causes, and (4) Next Steps to Verify. Keep explanations jargon-light where possible and stick only to facts present in the trace.
+Stack Trace: [Paste stack trace]
+Explanation of Improvement: Defines the reader's experience level, enforces a scannable four-part structure, and restricts claims to the provided trace.
+
+------------------------------------------------------------------------
+
+2. Zero-Shot vs. Few-Shot Prompt Comparison
+
+Zero-Shot Prompt:
+Classify the following Git commit message as valid or needs-improvement according to Conventional Commits (type(optional-scope): short summary in imperative mood, <= 72 chars):
+"fixed bug in payment calc"
+
+Zero-Shot Output (Example):
+Needs improvement. It uses past tense ("fixed"), lacks a type prefix like fix:, and is slightly vague. A better message would be fix(payment): correct payment calculation rounding.
+
+Few-Shot Prompt (With Examples):
+Classify each Git commit message as VALID or NEEDS_IMPROVEMENT based on: type(scope): imperative summary (lowercase summary, no trailing period, <= 72 chars). Return status and a one-line reason.
+
+Example 1:
+Input: "fix(refund): reject amounts exceeding original charge"
+Output: VALID — Follows type(scope): summary with imperative mood and clear scope.
+
+Example 2:
+Input: "Updated payment service."
+Output: NEEDS_IMPROVEMENT — Missing type/scope prefix, uses past tense, and ends with a period.
+
+Now classify:
+Input: "fixed bug in payment calc"
+
+Few-Shot Output (Example):
+NEEDS_IMPROVEMENT — Missing type(scope): format and uses past tense ("fixed") instead of imperative mood (fix(payment): ...).
+
+Comparison:
+The zero-shot prompt gives general feedback, while the few-shot prompt enforces a consistent label (VALID / NEEDS_IMPROVEMENT) and compact one-line format through concrete examples.
+
+------------------------------------------------------------------------
+
+3. Three-Step Iterative Prompt Refinement
+
+Iteration 1 (Basic):
+"Write unit tests for RefundService.processRefund()."
+Why refined: Too vague—doesn't specify the test framework, scenarios, or what mocks/assertions to include.
+
+Iteration 2 (Add Stack & Scenarios):
+"Write JUnit 5 and Mockito unit tests for RefundService.processRefund(RefundRequest) covering valid full refund, partial refund, and refund exceeding remaining balance."
+Why refined: Anchors the testing stack and key business scenarios, but still lacks edge cases and output structure.
+
+Iteration 3 (Add Edge Cases, Constraints & Output Format):
+"Act as a Java backend engineer. Write JUnit 5 and Mockito unit tests for RefundService.processRefund(RefundRequest) with a mocked PaymentRepository and PaymentGateway. Cover: (1) valid full refund, (2) valid partial refund within remaining balance, (3) refund exceeding remaining balance (throws InvalidRefundException, gateway not called), (4) payment not found, and (5) non-refundable payment status. Use clear Given-When-Then naming, avoid sleeping or network calls, and output compilable test code followed by a brief list of any untested assumptions."
+Why refined: Adds explicit edge cases, side-effect checks (ensuring the gateway isn't called on invalid refunds), determinism constraints, and a clean code + assumptions output format.
