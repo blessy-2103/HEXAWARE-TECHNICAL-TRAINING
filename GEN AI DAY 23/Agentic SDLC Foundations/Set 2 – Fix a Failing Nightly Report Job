@@ -1,0 +1,57 @@
+Agentic SDLC Foundations – Set 2: Fix a Failing Nightly Report Job
+
+1. Agent Flow Diagram (Goal -> Planning -> Tool Use -> Action)
+
+[Goal: Diagnose why the nightly financial reconciliation job failed]
+     |
+     v
+[Planning: Formulate diagnostic plan & check recent changes/errors]
+     |
+     v
+[Tool Use: Read job/app logs, inspect repository code/config, run unit/reconciliation tests]
+     |
+     v
+[Diagnosis & Proposed Fix] ---> [Human Review Checkpoint: Engineer / Tech Lead approves]
+     |
+     v
+[Action: Apply approved fix on branch, re-run tests, prepare PR / escalation if uncertain]
+
+------------------------------------------------------------------------
+
+2. Context Needed & Where It Comes From
+
+- Job execution & error logs: From log aggregation / job scheduler output (failure timestamp, stack trace, exit code, failing step, batch/date window).
+- Reconciliation & scheduling code/config: From the repository (job runner, SQL/aggregation logic, date/timezone handling, batch size/timeout settings, recent commits).
+- Test results & fixtures: From the test runner / test suite (whether existing tests reproduce the failure or pass).
+- Business / accounting rules (non-PII): From specs, runbooks, or domain docs (reconciliation tolerances, cutoff times, currency/rounding rules).
+
+------------------------------------------------------------------------
+
+3. Human Review Points Before Applying a Fix
+
+- Before modifying production/shared code or config: A backend or financial-systems engineer reviews the root-cause analysis and proposed code/SQL/config diff to ensure financial logic, rounding, and reconciliation rules are sound.
+- Before running any backfills, retries, or state/data corrections: A senior engineer or team lead approves any rerun or data-reconciliation step so duplicate postings, partial writes, or skewed balances do not occur.
+- Before merging / deploying the fix: Standard code review and CI/test sign-off by a maintainer/reviewer.
+
+------------------------------------------------------------------------
+
+4. Permission Matrix (Allowed vs. Restricted)
+
+- Allowed (Read / Non-destructive diagnosis):
+  - Read job logs, stack traces, and non-sensitive diagnostic metrics.
+  - Read repository source code, SQL queries, configuration files, and git history.
+  - Run local/CI unit and integration tests against synthetic or test data.
+  - Draft a diagnostic summary and a proposed patch/PR on a non-protected branch (with approval).
+
+- Not Allowed (High-risk / Restricted):
+  - Access or dump raw production customer/account PII, credentials, or secrets.
+  - Write to, mutate, or delete production databases or ledger/reconciliation tables.
+  - Push directly to main/production branches or trigger unapproved production deployments/reruns.
+  - Change financial calculation rules, thresholds, or compliance tolerances autonomously.
+
+------------------------------------------------------------------------
+
+5. Handling Uncertainty & Escalation
+
+When logs are inconclusive, multiple root causes look plausible, data anomalies point to upstream/financial discrepancies, or a fix carries financial or operational risk, the agent must not guess or apply speculative changes. Instead, it stops automated remediation, records what it checked and what remains unknown, lists the competing hypotheses and exact evidence needed, and escalates to the on-call engineer or financial reconciliation owner with clear next steps.
+```[cite: 4]
