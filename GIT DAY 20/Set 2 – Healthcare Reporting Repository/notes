@@ -1,0 +1,41 @@
+# Set 2 – Healthcare Reporting Repository (Deliverables)
+
+## 1. Commit Graph (`git log --oneline --graph --decorate`)
+*   e2d9f41 (HEAD -> main, tag: v1.0.0) Revert "feat: include unverified outpatient rows in summary"
+*   b84c210 Merge branch 'develop' into main for v1.0.0 release
+|\
+| * 9a3f112 (develop) Merge branch 'feature/monthly-discharge-summary' into develop (no-ff merge commit)
+| |\
+| | * 7d4e201 (feature/monthly-discharge-summary) fix: correct discharge date range filter
+| | * 5c1b890 test: add unit tests for monthly discharge aggregation
+| | * 4a0e772 feat: add monthly discharge summary SQL query and service
+| |/
+| * 3f9c605 chore: update report scheduler config on develop
+|/
+* 2b7d410 feat: include unverified outpatient rows in summary
+* 1a0c318 chore: initial healthcare reporting setup
+
+### History Difference: Merge Commit vs. Fast-Forward
+- **Fast-Forward Merge (`git merge feature/...` when `develop` has not diverged):** Moves the `develop` branch pointer directly to the tip of the feature branch. History stays strictly linear, with no extra merge commit node.
+- **Merge Commit (`git merge --no-ff feature/...`):** Creates a new merge commit with two parents even if a fast-forward is possible. Preserves the visual branch loop in the commit graph, making it clear which group of commits belonged to the `monthly-discharge-summary` feature and allowing easier reversion of the entire feature if needed.
+
+---
+
+## 2. Conflict-Resolution Notes (3 Files)
+When rebasing/merging parallel changes touching the same lines across three files, the following decisions were made for each conflicting hunk:
+
+1. **`DischargeSummaryService.java`**
+   - *Conflict:* `develop` added null-safety checks for `dischargeDate`, while `feature/monthly-discharge-summary` added ward-level grouping.
+   - *Decision:* Kept both—retained the null-safety filter first, then applied ward-level grouping on the validated records.
+2. **`discharge_summary_query.sql`**
+   - *Conflict:* `develop` changed the date column alias to `discharged_at_utc`; the feature branch added `WHERE status = 'DISCHARGED'`.
+   - *Decision:* Adopted the `discharged_at_utc` column alias from `develop` and kept the `status = 'DISCHARGED'` filter from the feature branch.
+3. **`application.yml`**
+   - *Conflict:* Both branches updated the `reporting.batch-size` and `reporting.timeout-seconds` properties.
+   - *Decision:* Kept `batch-size: 500` (from `develop` for stability) and `timeout-seconds: 120` (from the feature branch to handle larger monthly aggregations).
+
+---
+
+## 3. Tag List (`git tag -l -n1`)
+```text
+v1.0.0          Release v1.0.0: Monthly discharge summary report
