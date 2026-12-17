@@ -1,0 +1,6 @@
+Component,AWS Service,Azure Equivalent,Service Model,Justification
+Load Balancer,Application Load Balancer (ALB),Azure Application Gateway / Load Balancer,PaaS,"Managed L7 routing, TLS termination, and health checks without managing load-balancer VMs."
+Application Tier,Amazon ECS (Fargate) / EC2 Auto Scaling,Azure Container Apps / AKS / VM Scale Sets,PaaS / CaaS (or IaaS on EC2/VMs),"Scales containers/instances dynamically to handle 5,000 concurrent users during sales spikes."
+Database Tier,Amazon RDS for MySQL 8.4 LTS,Azure Database for MySQL – Flexible Server,PaaS (Managed DB),"Automates patching, backups, failover, and Multi-AZ high availability for MySQL 8.4 LTS."
+Object & Block Storage,Amazon S3 & Amazon EBS,Azure Blob Storage & Azure Managed Disks,PaaS (S3/Blob) / IaaS (EBS/Disks),S3/Blob gives durable object storage for assets/backups; EBS/Managed Disks back compute/DB volumes.
+Monitoring & Logging,Amazon CloudWatch,Azure Monitor & Log Analytics,PaaS,"Built-in metrics, log aggregation, and auto-scaling alarms with minimal operational overhead."
