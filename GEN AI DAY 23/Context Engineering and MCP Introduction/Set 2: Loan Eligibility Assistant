@@ -1,0 +1,60 @@
+Context Engineering and MCP Introduction – Set 2: Loan Eligibility Assistant
+
+1. Context Map (Required Context)
+
+- Policy Documents: Bank loan-eligibility guidelines, product rules (e.g., personal, home, or education loan criteria), minimum tenure/amount rules, and exception escalation policies.
+- Customer Data Fields Allowed: Only non-sensitive/authorized summary fields needed for eligibility screening—such as applicant age bracket, employment type, declared monthly income range, existing declared EMI obligations, and requested loan amount/tenure—subject to role-based access and consent.
+- Constraints: Never approve or reject a loan autonomously; state eligibility rules and indicative checks clearly without guaranteeing sanction; cite only retrieved policy/profile facts; never invent credit scores or policy clauses.
+- Example Outputs: Sample relationship-manager guidance responses showing how to present eligibility criteria, ask for missing non-sensitive inputs, and route edge/exception cases to underwriting/policy docs.
+
+------------------------------------------------------------------------
+
+2. MCP Flow Diagram (Fetching Customer Profile & Credit Rules)
+
+[Relationship Manager] asks eligibility guidance for a customer inquiry
+     |
+     v
+[MCP Host] (Assistant app / copilot managing conversation & context window)
+     |
+     v
+[MCP Client] (Connects to MCP server, discovers tools/resources, dispatches calls)
+     |
+     v
+[MCP Server] (Enforces auth/RBAC, reads policy resources, invokes eligibility tools)
+     +------------------------+------------------------+
+     | (MCP Resource Read)                              | (MCP Tool Call)
+     v                                                 v
+[Credit & Loan Policy Docs]                    [Allowed Customer Profile Service]
+(Eligibility rules, LTV/FOIR rules)            (Authorized screening fields only)
+     |                                                 |
+     +------------------------+------------------------+
+                              |
+                              v
+[MCP Server -> MCP Client -> MCP Host] (Returns structured rules + permitted fields)
+     |
+     v
+[AI Agent Response] (Guides relationship manager on checks, missing info, or escalation)
+
+MCP Roles in This Flow:
+- Host: The assistant workspace/application running the agent for the relationship manager.
+- Client: The protocol client inside the host communicating with the MCP server.
+- Server: The MCP server mediating access to loan policy documents and permitted customer data services.
+- Tools: Callable actions such as `get_permitted_loan_profile(applicant_ref)` or `evaluate_eligibility_rule_inputs(...)`.
+- Resources: Read-only reference content such as loan-product eligibility manuals, credit policy rules, and checklist templates.
+
+------------------------------------------------------------------------
+
+3. What Must Never Be Passed to the Assistant & Why
+
+- Full PII, government IDs, account/card numbers, or raw credit bureau reports: Exposes sensitive customer data to unnecessary risk, privacy/compliance breaches, and unauthorised viewing.
+- Authentication secrets, API keys, passwords, or session tokens: Risks credential leakage or privilege abuse in prompts, logs, or model context.
+- Unredacted internal risk weights, fraud-model internals, or confidential compliance audit notes: Can leak proprietary risk logic or mislead relationship managers into giving unauthorised advice.
+
+------------------------------------------------------------------------
+
+4. Testing Whether Context Is Sufficient
+
+- Golden evaluation scenarios: Test cases covering standard eligible profiles, missing inputs (e.g., missing income or tenure), borderline/ineligible cases, policy exceptions, and out-of-scope requests.
+- Completeness & grounding checks: Verify whether the assistant has every policy rule and allowed field needed to answer accurately without guessing or asking unnecessary questions.
+- Missing-context behaviour checks: Confirm the assistant explicitly flags missing information or policy gaps instead of fabricating eligibility rules or decisions.
+- Access & redaction checks: Verify restricted/disallowed fields are excluded and the assistant never claims final loan approval.
