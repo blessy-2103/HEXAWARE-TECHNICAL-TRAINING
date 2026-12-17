@@ -1,0 +1,54 @@
+# Set 1 – IT Service Desk Team: Generative AI Evaluation Note
+
+## 1. Classification Table & Justifications
+
+| # | Activity | Classification | Justification |
+| :--- | :--- | :--- | :--- |
+| 1 | Summarising an incident ticket | Suitable | Helps support engineers quickly condense long logs and thread updates into key symptoms and actions taken, with human verification against raw notes. |
+| 2 | Drafting release notes | Suitable | Accelerates turning changelog items and resolved tickets into clear customer/stakeholder summaries before editorial and technical review. |
+| 3 | Deciding who receives a production access grant | Unsuitable | Access approvals require strict policy, least-privilege, and RBAC checks; relying on GenAI risks unauthorised privilege escalation or policy bypass. |
+| 4 | Explaining an unfamiliar error message | Suitable | Useful for breaking down stack traces, status codes, and likely root causes as a starting point for investigation, subject to log and code verification. |
+| 5 | Approving a code change without review | Unsuitable | Unreviewed changes can introduce bugs, regressions, or security flaws into production without human engineering accountability. |
+| 6 | Generating test-case ideas | Suitable | Strong for brainstorming happy paths, edge cases, and failure scenarios that engineers can filter, refine, and execute. |
+| 7 | Pasting customer data to get a faster answer | Unsuitable | Sending customer PII, credentials, or sensitive records to external/unapproved prompts creates privacy, compliance, and data-exposure risks. |
+| 8 | Drafting user documentation | Suitable | Speeds up structuring guides, FAQs, and troubleshooting steps from verified product behaviour, provided accuracy is checked against the actual build. |
+
+---
+
+## 2. Three Suitable Use Cases: Benefit, Risk & Human Check
+
+### A. Summarising an Incident Ticket
+- **Benefit:** Cuts triage and handover time during shift changes or escalations by highlighting timeline, impact, and attempted fixes.
+- **Risk:** May omit subtle clues, misstate timestamps, or invent troubleshooting steps that were never run.
+- **Human Check:** The incident engineer reviews the summary against the ticket timeline and raw logs before handing off or closing the ticket.
+
+### B. Explaining an Unfamiliar Error Message
+- **Benefit:** Gives engineers fast hypotheses and search directions for cryptic framework, database, or infrastructure errors.
+- **Risk:** May confidently suggest plausible-sounding but incorrect causes or outdated configuration flags.
+- **Human Check:** The engineer verifies the explanation against actual application logs, version docs, and a controlled reproduction before applying any fix.
+
+### C. Generating Test-Case Ideas
+- **Benefit:** Broadens coverage of edge cases, boundary inputs, and negative scenarios faster than manual brainstorming alone.
+- **Risk:** May propose redundant, unrealistic, or domain-inaccurate test cases that miss business-specific rules.
+- **Human Check:** QA or the owning developer selects, corrects, and expands the suggested cases against acceptance criteria and automated test suites.
+
+---
+
+## 3. Three Unsuitable Use Cases: Risk Analysis
+
+### Accountability – Approving a Code Change Without Review
+Approving a code change without human review removes clear ownership and quality gating over what enters production. If an AI-assisted or unverified change causes an outage, data corruption, or security exposure, responsibility becomes blurred and risky defects slip past basic engineering checks. Production code approval must stay with accountable human reviewers and automated checks.
+
+### Privacy – Pasting Customer Data to Get a Faster Answer
+Pasting customer data into a GenAI prompt can expose personal data, account details, or confidential business information outside approved data boundaries. Even when convenience feels tempting during an urgent incident, sharing raw customer records risks violating privacy regulations, client confidentiality agreements, and internal security policies. Sensitive data must be scrubbed, anonymised, or kept out of prompts altogether.
+
+### Hallucination / Governance – Deciding Who Receives a Production Access Grant
+Using GenAI to decide who gets production access creates severe security and governance risks because models can misinterpret role requirements, fabricate justifications, or overlook approval rules. Granting excessive or unwarranted access to production systems can lead to accidental damage, data exfiltration, or audit failures. Access decisions must follow explicit RBAC policies, least-privilege principles, and authorised human approvers.
+
+---
+
+## 4. Traditional AI vs. Generative AI
+- **In my own words:** Traditional AI is typically trained on structured or labelled data to perform narrow predictive, classification, or pattern-matching tasks—producing a score, label, or forecast from existing options. Generative AI learns broader statistical patterns from large datasets to **create new content**—such as text, summaries, code drafts, or ideas—in response to prompts.
+- **Traditional AI Example:** A fraud-scoring model that classifies a payment transaction as `legitimate` or `high-risk` with a probability score.
+- **Generative AI Example:** An assistant that drafts a first version of release notes or suggests unit-test scenarios from a feature description.
+```[cite: 3]
