@@ -1,0 +1,25 @@
+FROM eclipse-temurin:21-jdk-alpine AS builder
+WORKDIR /workspace
+
+COPY pom.xml .
+COPY .mvn .mvn
+RUN ./mvnw dependency:go-offline -B
+
+COPY src ./src
+RUN ./mvnw clean package -DskipTests -B
+
+FROM eclipse-temurin:21-jre-alpine AS runtime
+WORKDIR /app
+
+RUN addgroup -S bankgroup && adduser -S bankuser -G bankgroup
+
+COPY --from=builder /workspace/target/*.jar /app/statement-service.jar
+RUN chown bankuser:bankgroup /app/statement-service.jar
+
+USER bankuser
+
+ENV SPRING_PROFILES_ACTIVE=prod \
+    JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+
+EXPOSE 8080
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/statement-service.jar"]
