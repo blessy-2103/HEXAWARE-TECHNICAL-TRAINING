@@ -1,0 +1,36 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: healthcare-report-mysql-84
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: healthcare_reports
+      MYSQL_USER: report_user
+      MYSQL_PASSWORD: report_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - report_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpassword"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  report-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: healthcare-report-service
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/healthcare_reports?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: report_user
+      SPRING_DATASOURCE_PASSWORD: report_password
+    ports:
+      - "8080:8080"
+
+volumes:
+  report_mysql_data:
