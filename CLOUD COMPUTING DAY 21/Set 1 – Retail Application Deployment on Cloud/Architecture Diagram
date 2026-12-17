@@ -1,0 +1,37 @@
+                       [ 5,000 Concurrent Users (Sales Events) ]
+                                        |
+                                        v
+                        +-------------------------------+
+                        |   Amazon Route 53 (DNS) &     |
+                        |   AWS WAF / Shield            |
+                        +-------------------------------+
+                                        |
+                                        v
+                        +-------------------------------+
+                        |   Application Load Balancer   |
+                        |        (Public Subnets)       |
+                        +-------------------------------+
+                                        |
+              +-------------------------+-------------------------+
+              |  Private App Subnets (Multi-AZ Auto Scaling)      |
+              v                                                   v
++---------------------------+                       +---------------------------+
+| ECS / EC2 Container Tier  |                       | ECS / EC2 Container Tier  |
+|  Order Mgmt Service (xN)  |                       |  Order Mgmt Service (xN)  |
++---------------------------+                       +---------------------------+
+              |                                                   |
+              +-------------------------+-------------------------+
+                                        |
+                        +---------------+---------------+
+                        |                               |
+                        v                               v
+        +-------------------------------+ +-------------------------------+
+        |  Amazon RDS for MySQL 8.4 LTS | | Amazon S3 (Static Assets,     |
+        |  (Multi-AZ + Read Replicas)   | |  Exports, Backups) & EBS      |
+        |     [Private DB Subnets]      | +-------------------------------+
+        +-------------------------------+
+                        |
+                        v
+        +---------------------------------------------------------------+
+        | Amazon CloudWatch (Metrics, Logs, Alarms, Scaling Triggers)   |
+        +---------------------------------------------------------------+
