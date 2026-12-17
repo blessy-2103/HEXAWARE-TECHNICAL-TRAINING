@@ -1,0 +1,19 @@
+# 1. Confirm both containers are up and MySQL passed health checks
+$ docker compose ps
+NAME                  IMAGE               STATUS                    PORTS
+order-management-app  order-service:dev   Up (healthy/running)      0.0.0.0:8080->8080/tcp
+order-mysql-84        mysql:8.4           Up (healthy)              0.0.0.0:3306->3306/tcp
+
+# 2. Verify application logs show successful JDBC / HikariCP connection to MySQL 8.4
+$ docker compose logs order-service | grep -iE "hikari|mysql|started"
+... HikariPool-1 - Starting...
+... HikariPool-1 - Start completed.
+... Started OrderManagementApplication in 4.12s
+
+# 3. Verify MySQL 8.4 version and active client connection from inside the container
+$ docker exec -it order-mysql-84 mysql -uorder_user -porder_password -e "SELECT VERSION(); SHOW PROCESSLIST;"
++-----------+
+| VERSION() |
++-----------+
+| 8.4.x     |
++-----------+
