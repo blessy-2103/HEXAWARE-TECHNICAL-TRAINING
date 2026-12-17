@@ -1,0 +1,49 @@
+# Set 2 – Banking Development Team: GenAI Guidelines Note
+
+## 1. Classification Table & Justifications
+
+| # | Activity | Classification | Justification |
+| :--- | :--- | :--- | :--- |
+| 1 | Explaining a legacy module | Suitable | Helps developers trace control flow, dependencies, and data paths in unfamiliar code faster, provided the code is read and verified directly. |
+| 2 | Writing a regulatory interpretation | Unsuitable | Regulatory compliance requires authoritative legal/policy interpretation and formal approval; AI can misread rules or omit jurisdiction-specific obligations. |
+| 3 | Generating unit-test scaffolding | Suitable | Speeds up boilerplate setup, mocks, and initial test skeletons that developers must complete and run against actual business logic. |
+| 4 | Sharing a production database dump for debugging | Unsuitable | Production dumps contain sensitive customer, account, and transaction data; exposing them violates data privacy, security, and banking compliance rules. |
+| 5 | Summarising a long design document | Suitable | Useful for extracting key sections, trade-offs, and open questions from lengthy specs, with human review against the full document. |
+| 6 | Choosing an encryption standard without review | Unsuitable | Cryptographic choices affect system-wide security and compliance; unreviewed AI suggestions risk weak algorithms, poor key handling, or non-standard setups. |
+| 7 | Drafting a commit message | Suitable | Good for turning staged diffs into concise, structured commit messages after the developer confirms accuracy. |
+| 8 | Calculating interest rates for customers without verification | Unsuitable | Financial calculations require exact business rules, rounding/day-count conventions, and deterministic testing; unverified AI math risks financial inaccuracy. |
+
+---
+
+## 2. Three Suitable Use Cases: Expected Output & Verification
+
+### A. Explaining a Legacy Module
+- **Expected Output:** A clear breakdown of main classes/functions, input/output flow, side effects, and potential edge cases in the legacy module.
+- **How to Verify:** Walk through the actual source files, call sites, and tests alongside the explanation to confirm every referenced method, condition, and side effect exists and behaves as described.
+
+### B. Generating Unit-Test Scaffolding
+- **Expected Output:** Structured test templates (e.g., JUnit test methods, setup fixtures, and mock stubs) covering normal and boundary scenarios.
+- **How to Verify:** Inspect assertions, replace placeholder mocks/values with real domain test data, and run the test suite to confirm tests compile, fail on real bugs, and pass on valid logic.
+
+### C. Summarising a Long Design Document
+- **Expected Output:** A concise overview of architecture goals, key components, integration points, dependencies, and open decisions.
+- **How to Verify:** Cross-check key numbers, constraints, and decisions against the original design document so no critical requirement or caveat is lost or distorted.
+
+---
+
+## 3. Three Unsuitable Use Cases: Potential Harm
+
+- **Sharing a production database dump for debugging:** Exposes confidential customer PII, financial records, or authentication data outside approved environments, risking data breaches, regulatory penalties, and loss of customer trust.
+- **Choosing an encryption standard without review:** Can result in deprecated or weak cryptographic choices, insecure modes/key lengths, or non-compliance with banking security standards, leaving sensitive data vulnerable to interception or compromise.
+- **Calculating interest rates for customers without verification:** Can produce wrong interest figures due to rounding errors, wrong compounding/day-count rules, or missed edge cases, leading to financial loss, customer disputes, and regulatory audit failures.
+
+---
+
+## 4. Five Rules for Safe GenAI Use in the Banking Team
+
+1. **Never enter sensitive or regulated data:** Do not paste customer PII, account numbers, credentials, production logs/dumps, or proprietary keys into prompts.
+2. **Treat AI output as a draft, not truth:** Always verify code, explanations, test cases, and summaries against official specs, docs, and test execution.
+3. **Keep security, compliance, and financial logic human-owned:** Never use unverified AI outputs for encryption choices, access/compliance decisions, regulatory interpretations, or financial/interest calculations.
+4. **Review all AI-generated code before commit or PR:** Check logic, edge cases, error handling, dependency safety, and licensing/policy compliance before merging.
+5. **Follow approved tools and audit policies:** Use only bank-approved AI tools and adhere to internal logging, data-handling, and code-review standards.
+```[cite: 3]
