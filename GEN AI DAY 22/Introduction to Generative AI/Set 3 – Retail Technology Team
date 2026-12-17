@@ -1,0 +1,43 @@
+# Set 3 – Retail Technology Team: GenAI Evaluation Note
+
+## 1. Classification Table & Justifications
+
+| # | Activity | Classification | Justification |
+| :--- | :--- | :--- | :--- |
+| 1 | Generating SQL for a report | Suitable | Helps draft read/reporting queries faster from a known schema, provided the query and results are checked before running on production data. |
+| 2 | Writing a promotional email draft | Suitable | Useful for generating initial marketing copy variations and subject lines that marketers and editors refine for brand voice and accuracy. |
+| 3 | Setting product prices automatically with no review | Unsuitable | Automated unreviewed pricing can trigger severe margin loss, pricing errors, or customer/compliance issues without guardrails and human approval. |
+| 4 | Explaining a stack trace | Suitable | Helps pinpoint likely failing lines, exceptions, and call paths quickly, which engineers confirm against code and logs. |
+| 5 | Summarising customer feedback with names included in the prompt | Unsuitable | Including customer names/PII in prompts creates privacy and data-handling risks; feedback should be anonymised or stripped of identifiers first. |
+| 6 | Producing a first draft of API documentation | Suitable | Speeds up structuring endpoint descriptions, request/response examples, and error notes that engineers verify against the actual contract. |
+| 7 | Generating a regex | Suitable | Helpful for drafting regular expressions for text parsing or validation, provided you test edge cases and watch for catastrophic backtracking. |
+| 8 | Confirming a library version from memory | Unsuitable | Models can recall outdated or fabricated version numbers and release details; always check official registries, lockfiles, or docs. |
+
+---
+
+## 2. Three Suitable Use Cases: Prompts & Verification Points
+
+### A. Generating SQL for a Report
+- **Prompt:** `You are a data analyst working with MySQL 8.4. Write a read-only SQL query to get daily net order revenue and order count for the last 30 days from tables orders(order_id, created_at, status, total_amount) and refunds(refund_id, order_id, refund_amount, status). Exclude cancelled orders and subtract completed refunds. Return only the SQL query and a brief note on assumptions.`
+- **What to Check:** Confirm table/column names, join keys, timezone/date boundaries (`created_at`), status filters, and whether duplicate joins inflate totals; run on staging/read-only data first.
+
+### B. Explaining a Stack Trace
+- **Prompt:** `Explain the root cause of the following Java exception stack trace for a backend engineer. List: (1) the exact failing line/method in our code, (2) why the exception occurred, and (3) two likely fixes to investigate. Do not invent code that is not in the trace. [Paste stack trace]`
+- **What to Check:** Verify that the cited class, method, and line number match the actual codebase and build version, and confirm the root cause against surrounding log entries.
+
+### C. Producing a First Draft of API Documentation
+- **Prompt:** `Draft Markdown API documentation for the following endpoint based only on the provided controller and DTO snippets: method, path, path/query parameters, sample JSON request/response, and error responses. Mark any undocumented field as "TBD". [Paste code/schema]`
+- **What to Check:** Cross-check every field name, data type, required/optional flag, HTTP status code, and error payload against the real implementation, OpenAPI/contract spec, and integration tests.
+
+---
+
+## 3. Three Unsuitable Use Cases: Failure Modes
+
+- **Confirming a library version from memory (Outdated information / Hallucination):** Training data has a cut-off and models do not query live package registries reliably, so a model can cite deprecated versions, wrong patch numbers, or non-existent releases as current fact.
+- **Summarising customer feedback with names included in the prompt (Privacy / Incomplete governance):** Passing customer names or personal identifiers into a prompt exposes identifiable user data beyond necessary boundaries, even when only sentiment or product themes are needed.
+- **Setting product prices automatically with no review (Incorrect reasoning / Missing business context):** Without live inventory, competitor/margin constraints, promotion rules, or anomaly guardrails, an unreviewed model output can miscalculate discounts or prices and cause immediate commercial harm.
+
+---
+
+## 4. Why AI Output Is an Aid, Not a Source of Truth
+Generative AI predicts probable continuations from patterns learned during training rather than querying live systems, verifying business rules, or executing code with guaranteed accuracy. It can sound fluent and confident even when wrong, outdated, or missing critical context. Treating it as a drafting and productivity aid—while humans verify facts, logic, security, and edge cases—keeps speed high without sacrificing reliability.
